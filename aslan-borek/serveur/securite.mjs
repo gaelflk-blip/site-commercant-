@@ -52,16 +52,28 @@ export function emailAutorise(env, email) {
 export async function envoyerCode(env, email, code, fetchFn = fetch) {
   // test sur l'ordinateur uniquement (adresse localhost, pas de clé e-mail) : le code s'affiche dans le terminal
   if (!env.EMAIL_API_KEY && /^http:\/\/localhost:\d+$/.test(env.ADMIN_ORIGINE || '')) { console.log(`[test] code pour ${email} : ${code}`); return; }
-  // service d'envoi d'e-mails Resend (gratuit jusqu'à 3 000 e-mails par mois)
-  const r = await fetchFn('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.EMAIL_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM, to: [email],
-      subject: `Votre code ${env.NOM_COMMERCE || ''} : ${code}`.replace('  ', ' '),
-      text: `Votre code pour modifier le site ${env.NOM_COMMERCE || ''} : ${code}\n\nIl est valable ${CODE_MINUTES} minutes.\nSi vous n'avez rien demandé, ignorez cet e-mail : personne ne peut entrer sans ce code.`
-    })
-  });
+  const sujet = `Votre code ${env.NOM_COMMERCE || ''} : ${code}`.replace('  ', ' ');
+  const texte = `Votre code pour modifier le site ${env.NOM_COMMERCE || ''} : ${code}\n\nIl est valable ${CODE_MINUTES} minutes.\nSi vous n'avez rien demandé, ignorez cet e-mail : personne ne peut entrer sans ce code.`;
+  let r;
+  if ((env.EMAIL_SERVICE || 'brevo') === 'brevo') {
+    // Brevo (compte de Gaël, gratuit jusqu'à 300 e-mails par jour). EMAIL_FROM : une adresse validée dans Brevo (Expéditeurs).
+    const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(env.EMAIL_FROM || '');
+    r = await fetchFn('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': env.EMAIL_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        sender: m ? { name: m[1] || env.NOM_COMMERCE || 'Admin', email: m[2] } : { name: env.NOM_COMMERCE || 'Admin', email: env.EMAIL_FROM },
+        to: [{ email }], subject: sujet, textContent: texte
+      })
+    });
+  } else {
+    // Resend, si un jour on préfère ce service (EMAIL_SERVICE=resend)
+    r = await fetchFn('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.EMAIL_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.EMAIL_FROM, to: [email], subject: sujet, text: texte })
+    });
+  }
   if (!r.ok) throw new Error('envoi e-mail ' + r.status);
 }
 

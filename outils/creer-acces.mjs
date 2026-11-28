@@ -12,8 +12,8 @@ ADMIN_EMAILS     = ${email}            (plusieurs adresses : séparées par des 
 SESSION_SECRET   = ${crypto.randomBytes(32).toString('base64url')}
 NOM_SITE         = Admin ${nom}
 NOM_COMMERCE     = ${nom}               (dans l'objet de l'e-mail : « Votre code ${nom} : 123456 »)
-EMAIL_API_KEY    = (clé du service d'e-mails Resend, gratuit jusqu'à 3 000 e-mails/mois)
-EMAIL_FROM       = ${nom} <admin@le-domaine-du-site.be>   (domaine vérifié dans Resend)
+EMAIL_API_KEY    = (clé API de ton compte Brevo : Brevo > SMTP & API > Clés API > Générer)
+EMAIL_FROM       = ${nom} <une-adresse@validee-dans-brevo.be>   (Brevo > Expéditeurs : adresse ou domaine validé)
 
 === Une fois dans Cloudflare ===
 Storage & Databases > D1 > créer la base « buse-admin », puis la relier au site sous le nom ADMIN_DB
