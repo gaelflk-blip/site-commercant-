@@ -1,12 +1,13 @@
-/* Prépare la configuration de l'admin d'un commerçant sur Netlify.
+/* Prépare la configuration de l'admin d'un commerçant sur Cloudflare Pages.
    node outils/creer-acces.mjs "Büse" adresse@du-commercant.be
-   → affiche les valeurs à coller dans Netlify (Site configuration > Environment variables).
+   → affiche les valeurs à coller dans Cloudflare (Workers & Pages > le site > Settings > Variables and Secrets).
    Ne jamais mettre ces valeurs dans le dépôt (il est public). */
 import crypto from 'node:crypto';
 
 const nom = process.argv[2] || 'Commerçant', email = (process.argv[3] || 'adresse@du-commercant.be').toLowerCase();
 console.log(`
-=== À coller dans Netlify : Site configuration > Environment variables ===
+=== À coller dans Cloudflare : Workers & Pages > le site > Settings > Variables and Secrets (type « Secret ») ===
+ADMIN_ORIGINE    = https://le-domaine-du-site.be   (l'adresse exacte du site, sans / à la fin)
 ADMIN_EMAILS     = ${email}            (plusieurs adresses : séparées par des virgules)
 SESSION_SECRET   = ${crypto.randomBytes(32).toString('base64url')}
 NOM_SITE         = Admin ${nom}
@@ -15,6 +16,10 @@ EMAIL_FROM       = ${nom} <admin@le-domaine-du-site.be>   (domaine vérifié dan
 GITHUB_REPO      = (ex. gaelflk-blip/site-buse)
 GITHUB_BRANCH    = (ex. main)
 CONTENU_CHEMIN   = (ex. contenu.json)
+
+=== Une fois dans Cloudflare ===
+Storage & Databases > D1 > créer la base « buse-admin », puis la relier au site sous le nom ADMIN_DB
+(Settings > Bindings > D1 database). La table se crée toute seule.
 GITHUB_TOKEN     = (jeton GitHub « fine-grained » : ce dépôt seulement, Contents: Read and write)
 
 === Pour le commerçant ===

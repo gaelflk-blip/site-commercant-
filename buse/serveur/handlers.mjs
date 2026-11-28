@@ -3,6 +3,7 @@
    - la première fois (ou nouveau téléphone) : son e-mail → code à 6 chiffres reçu par e-mail ;
    - ensuite : Face ID / empreinte en un geste (passkey). */
 import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 import * as S from './securite.mjs';
 
@@ -10,7 +11,7 @@ const b64 = (u8) => Buffer.from(u8).toString('base64url');
 const u8 = (s) => new Uint8Array(Buffer.from(s, 'base64url'));
 const DEFI_MINUTES = 5;
 
-// deps : { env, store (Netlify Blobs), fetch, now(), delai, envoyer }
+// deps : { env, store (base Cloudflare D1, voir stockage-d1.mjs), fetch, now(), delai, envoyer }
 export function connexion(deps) {
   return async (req, context) => {
     const { env, store } = deps, now = deps.now ? deps.now() : Date.now();

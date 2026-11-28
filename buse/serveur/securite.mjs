@@ -1,5 +1,5 @@
-/* Sécurité de l'admin Büse (fonctions serveur Netlify).
-   Rien ici n'est secret : les secrets sont dans les variables d'environnement de Netlify.
+/* Sécurité de l'admin Büse (fonctions serveur Cloudflare Pages, dossier functions/).
+   Rien ici n'est secret : les secrets sont dans les variables d'environnement de Cloudflare.
 
    Protections :
    1. Pas de mot de passe à retenir : Face ID / empreinte (passkey, impossible à voler ou à deviner,
@@ -10,9 +10,10 @@
    4. Requêtes acceptées seulement depuis le site lui-même (en-tête Origin).
    5. Contenu vérifié champ par champ : seuls les champs prévus, types et longueurs limités,
       liens Instagram seulement, aucun caractère < ou >.
-   6. Le jeton GitHub reste sur le serveur et n'écrit qu'un seul fichier : contenu.json.
+   6. Le jeton GitHub reste sur le serveur (variables Cloudflare) et n'écrit qu'un seul fichier : contenu.json.
    7. Chaque publication est un commit : on peut revenir en arrière à tout moment. */
 import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
 
 export const SESSION_JOURS = 30; // on reste connecté 30 jours sur son téléphone (« Quitter » pour sortir)
 const ESSAIS_IP = 5, FENETRE_IP_MIN = 15;      // 5 essais ratés par IP en 15 min
@@ -30,11 +31,11 @@ export function json(status, data, extra = {}) {
 export function origineOk(req, env) {
   const o = req.headers.get('origin');
   if (!o) return false;
-  const permis = [env.URL, env.DEPLOY_PRIME_URL, env.ADMIN_ORIGINE].filter(Boolean).map(u => new URL(u).origin);
+  const permis = [env.ADMIN_ORIGINE, env.URL].filter(Boolean).map(u => new URL(u).origin);
   try { return permis.includes(new URL(o).origin); } catch { return false; }
 }
 export function ip(req, context) {
-  return (context && context.ip) || req.headers.get('x-nf-client-connection-ip') || 'inconnue';
+  return (context && context.ip) || req.headers.get('cf-connecting-ip') || 'inconnue';
 }
 
 /* ---------- Code reçu par e-mail ---------- */
@@ -49,6 +50,8 @@ export function emailAutorise(env, email) {
   return !!email && String(env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean).includes(email);
 }
 export async function envoyerCode(env, email, code, fetchFn = fetch) {
+  // test sur l'ordinateur uniquement (adresse localhost, pas de clé e-mail) : le code s'affiche dans le terminal
+  if (!env.EMAIL_API_KEY && /^http:\/\/localhost:\d+$/.test(env.ADMIN_ORIGINE || '')) { console.log(`[test] code pour ${email} : ${code}`); return; }
   // service d'envoi d'e-mails Resend (gratuit jusqu'à 3 000 e-mails par mois)
   const r = await fetchFn('https://api.resend.com/emails', {
     method: 'POST',
@@ -93,7 +96,7 @@ export function cookieSession(jeton) {
 }
 export function cookieEfface() { return `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`; }
 
-/* ---------- Blocage après trop d'essais (stockage Netlify Blobs) ---------- */
+/* ---------- Blocage après trop d'essais (stockage Cloudflare D1) ---------- */
 export async function bloque(store, cleIp, maintenant = Date.now()) {
   const total = (await store.get('echecs-total', { type: 'json' })) || [];
   const parIp = (await store.get('echecs-' + cleIp, { type: 'json' })) || [];

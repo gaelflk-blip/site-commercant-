@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { connexion, publier } from '../buse/netlify/lib/handlers.mjs';
+import { connexion, publier } from '../buse/serveur/handlers.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'buse');
 const PORT = 8090;

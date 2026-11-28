@@ -1,0 +1,11 @@
+# Hébergement Cloudflare Pages de Büse (dossier racine du projet : buse/)
+name = "buse"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Base gratuite pour les codes, les essais ratés et les Face ID (créée dans Cloudflare : Storage & Databases > D1)
+[[d1_databases]]
+binding = "ADMIN_DB"
+database_name = "buse-admin"
+database_id = "À REMPLIR après la création de la base"

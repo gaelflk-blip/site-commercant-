@@ -1,0 +1,17 @@
+# En-têtes de sécurité (Cloudflare Pages)
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+# L'admin : aucun script venu d'ailleurs ni intégré, jamais dans un cadre extérieur, jamais en cache
+/admin/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+# Fichiers du serveur : pas besoin d'être servis
+/serveur/*
+  X-Robots-Tag: noindex
