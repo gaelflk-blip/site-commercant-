@@ -21,7 +21,7 @@ Mets-le à jour quand une décision change.
 
 **Büse, carte de saison** : `<html data-saison="hiver">` n'affiche que la carte d'hiver (classes `.hiver` / `.ete` sur la carte papier, les cartes boissons et le Sirop). Pour revenir à la carte normale : retirer l'attribut et remettre dans le JSON-LD les sections No beans, Specials et le Sirop (Coffee reste toute l'année) (voir le commit « carte d'hiver » v10 dans l'historique).
 
-**Aslan Börek, infos reçues d'Arnaud** : indépendant en personne physique, BCE BE 0703.878.619 (dans les mentions légales) ; marchés : Place des Chasseurs Ardennais, Place Dumon, Place Flagey, Place du Luxembourg, Place du Châtelain (dans `contenu.json`, **jours et horaires encore inconnus**) ; nouvelle photo (Type H dans une salle, table dressée « Bon appétit », camion un peu flou) recadrée en `img/traiteur-table.webp` dans la partie Traiteur, à la place de `comptoir-evenement.webp` (choix de Gaël).
+**Aslan Börek, infos reçues d'Arnaud** : exploitant Arnaud Charpentier, indépendant en personne physique, BCE BE 0703.878.619 (dans les mentions légales) ; marchés : Place des Chasseurs Ardennais, Place Dumon, Place Flagey, Place du Luxembourg, Place du Châtelain (dans `contenu.json`, **jours et horaires encore inconnus**) ; nouvelle photo (Type H dans une salle, table dressée « Bon appétit », camion un peu flou) recadrée en `img/traiteur-table.webp` dans la partie Traiteur, à la place de `comptoir-evenement.webp` (choix de Gaël).
 
 Infos encore manquantes : voir les champs `[entre crochets]` surlignés en jaune dans les `mentions-legales.html`, et les commentaires `À COMPLÉTER` dans le code.
 
@@ -110,7 +110,7 @@ Installés après une revue de sécurité (novembre 2026), seulement les parties
 
 ## Légal (Belgique)
 
-- Pages `mentions-legales.html` (Code de droit économique art. III.74 et XII.6 : nom, BCE, TVA, adresse, autorisation ambulante, AFSCA) et `confidentialite.html` (RGPD, Autorité de protection des données).
+- Pages `mentions-legales.html` (Code de droit économique art. III.74 et XII.6 : nom, BCE, TVA, adresse, autorisation ambulante) et `confidentialite.html`. Le numéro AFSCA n'est pas obligatoire sur un site vitrine (Gaël l'a retiré pour Aslan) ; (RGPD, Autorité de protection des données).
 - **Par défaut aucun cookie** : polices locales, pas de statistiques. Si on intègre Instagram ou Google Maps, bannière de consentement (Accepter / Refuser de même taille), rien chargé avant l'accord (voir `aslan-borek/consent.js` et `buse/consent.js` : listes `INSTAGRAM_POSTS` et `MARCHES` à remplir, bannière seulement si elles ne sont pas vides).
 - Allergènes : mention sous la carte (règlement UE 1169/2011).
 - Les formulaires de devis préparent un e-mail, un message WhatsApp ou Instagram, et ne stockent rien.
