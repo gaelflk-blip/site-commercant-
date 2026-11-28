@@ -1,4 +1,4 @@
-/* Contenu modifiable par Büse depuis l'admin (buse/admin/) : contenu.json.
+/* Contenu modifiable par Büse depuis l'admin (buse/admin/) : enregistré dans Cloudflare (api/contenu), contenu.json au départ.
    La page contient déjà une copie de la carte (affichée si ce fichier ne charge pas) ;
    ce script la remplace par la version à jour : saison, carte, prix, annonce, marchés, Instagram. */
 (function () {
@@ -73,8 +73,9 @@
   }
 
   // « no-cache » : le navigateur revérifie le fichier, une modification se voit tout de suite
-  window.busePret = fetch('contenu.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  // la carte publiée depuis l'admin (Cloudflare), sinon le fichier contenu.json (aperçu GitHub, ou rien publié encore)
+  function lire(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  window.busePret = lire('api/contenu').catch(function () { return lire('contenu.json'); })
     .then(function (c) { if (!window.__apercu) appliquer(c); return c; }) // l'aperçu de l'admin a la priorité
     .catch(function () { return null; }); // pas de fichier : la carte écrite dans la page reste
 })();

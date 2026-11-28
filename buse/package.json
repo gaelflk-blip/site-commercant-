@@ -1,9 +1,0 @@
-{
-  "name": "buse-site",
-  "private": true,
-  "type": "module",
-  "description": "Site de Büse. Dépendance utilisée seulement par les fonctions de l'admin sur Cloudflare Pages.",
-  "dependencies": {
-    "@simplewebauthn/server": "^13.3.3"
-  }
-}

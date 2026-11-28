@@ -13,17 +13,13 @@ SESSION_SECRET   = ${crypto.randomBytes(32).toString('base64url')}
 NOM_SITE         = Admin ${nom}
 EMAIL_API_KEY    = (clé du service d'e-mails Resend, gratuit jusqu'à 3 000 e-mails/mois)
 EMAIL_FROM       = ${nom} <admin@le-domaine-du-site.be>   (domaine vérifié dans Resend)
-GITHUB_REPO      = (ex. gaelflk-blip/site-buse)
-GITHUB_BRANCH    = (ex. main)
-CONTENU_CHEMIN   = (ex. contenu.json)
 
 === Une fois dans Cloudflare ===
 Storage & Databases > D1 > créer la base « buse-admin », puis la relier au site sous le nom ADMIN_DB
 (Settings > Bindings > D1 database). La table se crée toute seule.
-GITHUB_TOKEN     = (jeton GitHub « fine-grained » : ce dépôt seulement, Contents: Read and write)
 
 === Pour le commerçant ===
 1. Ouvrir https://le-domaine-du-site.be/admin/ sur son téléphone, l'ajouter à l'écran d'accueil.
 2. Taper son adresse ${email}, recopier le code reçu par e-mail.
-3. Appuyer sur « Activer Face ID ». Ensuite : un geste pour entrer.
+3. C'est tout : il reste connecté 30 jours sur ce téléphone. Nouveau téléphone : nouveau code.
 `);

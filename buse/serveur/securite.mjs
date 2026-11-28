@@ -2,16 +2,14 @@
    Rien ici n'est secret : les secrets sont dans les variables d'environnement de Cloudflare.
 
    Protections :
-   1. Pas de mot de passe à retenir : Face ID / empreinte (passkey, impossible à voler ou à deviner,
-      inutilisable sur un faux site), ou un code à 6 chiffres envoyé par e-mail
+   1. Pas de mot de passe à retenir : un code à 6 chiffres envoyé par e-mail
       (10 minutes, 5 essais, une seule utilisation, seulement aux adresses autorisées).
    2. Blocage après trop d'essais ratés (par adresse IP et au total).
    3. Session signée (HMAC), cookie HttpOnly + Secure + SameSite=Strict, 30 jours maximum.
    4. Requêtes acceptées seulement depuis le site lui-même (en-tête Origin).
    5. Contenu vérifié champ par champ : seuls les champs prévus, types et longueurs limités,
       liens Instagram seulement, aucun caractère < ou >.
-   6. Le jeton GitHub reste sur le serveur (variables Cloudflare) et n'écrit qu'un seul fichier : contenu.json.
-   7. Chaque publication est un commit : on peut revenir en arrière à tout moment. */
+   6. La carte est gardée dans la base Cloudflare, avec ses 10 versions précédentes (retour en arrière possible). */
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 
@@ -63,12 +61,6 @@ export async function envoyerCode(env, email, code, fetchFn = fetch) {
     })
   });
   if (!r.ok) throw new Error('envoi e-mail ' + r.status);
-}
-
-/* ---------- Face ID / empreinte (passkeys, WebAuthn) ---------- */
-export function rp(env) {
-  const u = new URL(env.ADMIN_ORIGINE || env.URL);
-  return { rpID: u.hostname, origine: u.origin, rpName: env.NOM_SITE || 'Admin du site' };
 }
 
 /* ---------- Session signée ---------- */
@@ -158,24 +150,4 @@ export function verifierContenu(c) {
       return { lien };
     })
   };
-}
-
-/* ---------- Écriture du fichier sur GitHub ---------- */
-export async function ecrireSurGithub(env, contenu, fetchFn = fetch) {
-  const repo = env.GITHUB_REPO, branche = env.GITHUB_BRANCH, chemin = env.CONTENU_CHEMIN || 'buse/contenu.json';
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '') || !env.GITHUB_TOKEN) throw new Error('configuration GitHub manquante');
-  const url = `https://api.github.com/repos/${repo}/contents/${chemin.split('/').map(encodeURIComponent).join('/')}`;
-  const h = { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'buse-admin' };
-  const r1 = await fetchFn(`${url}?ref=${encodeURIComponent(branche)}`, { headers: h });
-  if (!r1.ok) throw new Error('lecture GitHub ' + r1.status);
-  const { sha } = await r1.json();
-  const r2 = await fetchFn(url, {
-    method: 'PUT', headers: { ...h, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      message: 'Admin Büse : mise à jour de la carte',
-      content: Buffer.from(JSON.stringify(contenu, null, 2) + '\n').toString('base64'),
-      sha, branch: branche
-    })
-  });
-  if (!r2.ok) throw new Error('écriture GitHub ' + r2.status);
 }

@@ -1,13 +1,13 @@
 /* Test de l'admin sur l'ordinateur, avec exactement les mêmes fonctions et la même sécurité qu'en ligne.
    node outils/admin-local.mjs  → http://localhost:8090/admin/
    Adresse de test : test@exemple.be. Les codes « envoyés par e-mail » s'affichent ici dans le terminal.
-   Écrit dans buse/contenu.json au lieu de GitHub. */
+   La carte publiée est gardée en mémoire (comme la base Cloudflare) : buse/contenu.json n'est pas modifié. */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { connexion, publier } from '../buse/serveur/handlers.mjs';
+import { connexion, publier, lireContenu } from '../buse/serveur/handlers.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'buse');
 const PORT = 8090;
@@ -18,8 +18,7 @@ const envoyer = async (_env, email, code) => {
 };
 const m = new Map();
 const store = { get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), setJSON: async (k, v) => { m.set(k, JSON.stringify(v)); }, delete: async (k) => { m.delete(k); } };
-const ecrire = async (_env, c) => fs.writeFileSync(path.join(ROOT, 'contenu.json'), JSON.stringify(c, null, 2) + '\n');
-const routes = { '/api/connexion': connexion({ env, store, delai: 50, envoyer }), '/api/publier': publier({ env, ecrire }) };
+const routes = { '/api/connexion': connexion({ env, store, delai: 50, envoyer }), '/api/publier': publier({ env, store }), '/api/contenu': lireContenu({ store }) };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
