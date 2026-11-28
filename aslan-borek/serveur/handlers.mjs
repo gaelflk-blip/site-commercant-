@@ -168,3 +168,34 @@ export function lireContenu(deps) {
     return new Response(JSON.stringify(c), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' } });
   };
 }
+
+// /api/photo : POST = envoyer une photo (connecté), GET /api/photo/<id> = la lire (public, mise en cache)
+const PHOTO_MAX = 2.5 * 1024 * 1024, PHOTOS_MAX = 300;
+export function photo(deps) {
+  return async (req, context) => {
+    const { env, store } = deps, now = deps.now ? deps.now() : Date.now();
+    const url = new URL(req.url);
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const id = url.pathname.split('/').pop();
+      if (!/^[A-Za-z0-9_-]{20,40}$/.test(id)) return S.json(404, { erreur: 'Photo introuvable.' });
+      const ph = await store.getPhoto(id);
+      if (!ph) return S.json(404, { erreur: 'Photo introuvable.' });
+      return new Response(req.method === 'HEAD' ? null : ph.data, { headers: {
+        'Content-Type': ph.type, 'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'"
+      } });
+    }
+    if (req.method !== 'POST') return S.json(405, { erreur: 'Méthode refusée.' });
+    if (!S.origineOk(req, env)) return S.json(403, { erreur: 'Origine refusée.' });
+    if (!S.sessionValide(S.lireCookie(req, S.COOKIE), env.SESSION_SECRET, now)) return S.json(401, { erreur: 'Session expirée, reconnectez-vous.' });
+    if (+(req.headers.get('content-length') || 0) > PHOTO_MAX) return S.json(413, { erreur: 'Photo trop lourde.' });
+    const octets = new Uint8Array(await req.arrayBuffer());
+    if (!octets.length || octets.length > PHOTO_MAX) return S.json(413, { erreur: 'Photo trop lourde.' });
+    const type = S.typeImage(octets);
+    if (!type) return S.json(415, { erreur: 'Ce fichier n\'est pas une photo.' });
+    if ((await store.nbPhotos()) >= PHOTOS_MAX) return S.json(507, { erreur: 'Trop de photos enregistrées.' });
+    const id = crypto.randomBytes(18).toString('base64url');
+    await store.putPhoto(id, type, octets);
+    return S.json(200, { ok: true, src: 'api/photo/' + id });
+  };
+}

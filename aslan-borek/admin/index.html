@@ -105,7 +105,7 @@ h3.sub{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-siz
 .pub button{flex:1;border-radius:14px;min-height:52px;font-weight:800;border:2px solid var(--black)}
 .pub .go{background:var(--red);border-color:var(--red);color:var(--white);flex:2}
 .pub .undo{background:var(--white)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:0 auto}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);max-width:640px;margin:0 auto}
 .tabs button{border:0;background:none;padding:8px 4px 10px;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
 .tabs button span{font-size:22px;line-height:1}
 .tabs button[aria-selected="true"]{color:var(--red)}
@@ -146,6 +146,30 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .login #l-faceid{text-align:center}
 .login .aide{color:var(--muted);font-size:15px;margin-top:12px}
 .code-input{text-align:center;letter-spacing:.4em;font-family:var(--mono);font-size:24px!important}
+
+/* photos et textes */
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ph-card{border:0;background:var(--white);border-radius:16px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:44px}
+.ph-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--paper)}
+.ph-card b{font-size:14px;line-height:1.25}
+.ph-card small{font-size:12px;color:var(--muted)}
+.ph-card.changed{outline:3px solid var(--pink)}
+.cadre{position:relative;width:min(100%,320px);margin:0 auto 10px;border-radius:14px;overflow:hidden;background:var(--black);touch-action:none;cursor:crosshair}
+.cadre img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cadre .point{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid var(--white);border-radius:50%;box-shadow:0 0 0 2px var(--black),0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+.aide-cadre{text-align:center;font-size:14px;color:var(--muted);margin-bottom:14px}
+.ph-actions{display:grid;gap:10px;margin-bottom:14px}
+.ph-actions button,.ph-actions label{display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--black);background:var(--white);border-radius:14px;min-height:50px;font-weight:700;cursor:pointer}
+.ph-actions .principal{background:var(--black);color:var(--white)}
+.biblio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.biblio button{border:3px solid transparent;padding:0;border-radius:10px;overflow:hidden;background:var(--paper);aspect-ratio:1}
+.biblio button[aria-pressed="true"]{border-color:var(--red)}
+.biblio img{width:100%;height:100%;object-fit:cover;display:block}
+.tx-item{background:var(--white);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.tx-item .field{margin-bottom:6px}
+.tx-item .bas{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.tx-item .bas button{border:0;background:none;text-decoration:underline;font-weight:600;color:var(--ink);min-height:44px;padding:0 4px}
+.tx-item.changed{box-shadow:inset 4px 0 0 var(--pink)}
 </style>
 </head>
 <body>
@@ -225,6 +249,20 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </section>
 
   <!-- LIENS -->
+  <!-- PHOTOS -->
+  <section class="panel" id="p-photos" aria-labelledby="t-photos" hidden>
+    <h1>Photos</h1>
+    <p class="intro">Touchez une photo pour la remplacer, choisir le cadrage ou remettre celle d'origine.</p>
+    <div class="ph-grid" id="ph-grid"></div>
+  </section>
+
+  <!-- TEXTES -->
+  <section class="panel" id="p-textes" aria-labelledby="t-textes" hidden>
+    <h1>Textes</h1>
+    <p class="intro">Les titres et les phrases du site. Dans un titre, un retour à la ligne crée une nouvelle ligne.</p>
+    <div id="tx-liste"></div>
+  </section>
+
   <section class="panel" id="p-liens" aria-labelledby="t-liens" hidden>
     <h1>Instagram et marchés</h1>
     <p class="intro">Les marchés s'affichent dans « Où est le camion ? », les publications en bas du site.</p>
@@ -255,6 +293,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <nav class="tabs" role="tablist" aria-label="Sections de l'admin">
     <button type="button" role="tab" id="t-carte" aria-controls="p-carte" aria-selected="true"><span aria-hidden="true">☕</span>Carte</button>
     <button type="button" role="tab" id="t-annonce" aria-controls="p-annonce" aria-selected="false"><span aria-hidden="true">📣</span>Annonce</button>
+    <button type="button" role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false"><span aria-hidden="true">🖼</span>Photos</button>
+    <button type="button" role="tab" id="t-textes" aria-controls="p-textes" aria-selected="false"><span aria-hidden="true">✏️</span>Textes</button>
     <button type="button" role="tab" id="t-liens" aria-controls="p-liens" aria-selected="false"><span aria-hidden="true">📍</span>Liens</button>
     <button type="button" role="tab" id="t-apercu" aria-controls="p-apercu" aria-selected="false"><span aria-hidden="true">👀</span>Aperçu</button>
   </nav>
@@ -289,6 +329,25 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </dialog>
 
 <!-- Vérifier avant de publier -->
+<!-- Changer une photo -->
+<dialog id="photo" aria-labelledby="photo-title">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Fermer">✕</button>
+    <h2 id="photo-title">Photo</h2>
+    <div class="cadre" id="cadre" role="img" aria-label="Aperçu du cadrage"><img id="cadre-img" alt=""><span class="point" id="cadre-point"></span></div>
+    <p class="aide-cadre">Touchez l'endroit le plus important de la photo : il restera toujours visible.</p>
+    <div class="ph-actions">
+      <label class="principal"><input type="file" accept="image/*" id="ph-fichier" class="sr"><span aria-hidden="true">📷</span> Prendre ou choisir une photo</label>
+      <button type="button" id="ph-biblio-btn"><span aria-hidden="true">🖼</span> Prendre une photo déjà sur le site</button>
+      <button type="button" id="ph-origine"><span aria-hidden="true">↺</span> Remettre la photo d'origine</button>
+    </div>
+    <div class="biblio" id="ph-biblio" hidden></div>
+    <p class="err" id="ph-err" role="alert"></p>
+    <label class="field"><span>Ce qu'on voit sur la photo <small style="font-weight:400;color:var(--muted)">(facultatif, pour les malvoyants et Google)</small></span><input id="ph-alt" maxlength="160" autocomplete="off" placeholder="Ex. : Un latte posé sur le comptoir du camion"></label>
+    <div class="actions"><button type="button" class="ok" id="ph-ok">OK</button></div>
+  </div>
+</dialog>
+
 <dialog id="check" aria-labelledby="check-title">
   <div class="sheet">
     <button class="x" type="button" data-close aria-label="Fermer">✕</button>
@@ -305,7 +364,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="vendor/simplewebauthn-browser-13.3.0.min.js"></script>
-<script src="config.js?v=1"></script>
-<script src="admin.js?v=8"></script>
+<script src="config.js?v=2"></script>
+<script src="admin.js?v=9"></script>
 </body>
 </html>

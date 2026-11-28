@@ -25,7 +25,28 @@
     return el;
   }
 
+  /* Photos et textes changés dans l'admin (data-photo / data-texte dans la page) */
+  function photosEtTextes(c) {
+    var ph = c.photos || {}, tx = c.textes || {};
+    document.querySelectorAll('[data-photo]').forEach(function (img) {
+      if (!img.dataset.origine) img.dataset.origine = img.getAttribute('src') + '|' + (img.getAttribute('alt') || '');
+      var p = ph[img.dataset.photo], o = img.dataset.origine.split('|');
+      var src = p ? p.src : o[0];
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      img.style.objectPosition = p ? p.x + '% ' + p.y + '%' : '';
+      img.setAttribute('alt', p && p.alt ? p.alt : (p && /^api\//.test(p.src) ? '' : o.slice(1).join('|')));
+    });
+    document.querySelectorAll('[data-texte]').forEach(function (el) {
+      if (el.dataset.origineTexte === undefined) el.dataset.origineTexte = el.innerHTML;
+      var t = tx[el.dataset.texte];
+      if (typeof t !== 'string') { if (el.innerHTML !== el.dataset.origineTexte) el.innerHTML = el.dataset.origineTexte; return; }
+      el.textContent = '';
+      t.split('\n').forEach(function (ligne, i) { if (i) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(ligne)); });
+    });
+  }
+
   function appliquer(c) {
+    photosEtTextes(c);
     var k = c.carte || {}, total = 0;
     ['vege', 'viande'].forEach(function (nom) {
       var box = document.querySelector('[data-liste="' + nom + '"]'), l = k[nom];

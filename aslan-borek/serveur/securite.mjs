@@ -143,3 +143,47 @@ export function liste(v, max, fn) {
   return v.map(fn);
 }
 export const IG = /^https:\/\/(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]{5,40}\/?(\?[A-Za-z0-9=&_-]{0,80})?$/;
+
+/* Photos et textes modifiables depuis l'admin */
+export const SRC_PHOTO = /^(img\/[\w.-]{1,80}\.(webp|jpe?g|png)|api\/photo\/[A-Za-z0-9_-]{20,40})$/;
+const TEXTE_LIGNES = /^[^<>\u0000-\u0009\u000b-\u001f\u007f]*$/; // comme texte(), mais les retours à la ligne sont permis
+function entier(v, min, max, defaut) { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : defaut; }
+export function photos(v, slots) {
+  if (v === undefined || v === null) return {};
+  if (typeof v !== 'object' || Array.isArray(v)) throw new Error('photos refusées');
+  const o = {};
+  for (const k of Object.keys(v)) {
+    if (!slots.includes(k)) continue; // emplacement inconnu : ignoré
+    const p = v[k];
+    if (!p || typeof p !== 'object') throw new Error('photo refusée');
+    const src = texte(p.src, 120, true);
+    if (!SRC_PHOTO.test(src)) throw new Error('photo refusée');
+    o[k] = { src, x: entier(p.x, 0, 100, 50), y: entier(p.y, 0, 100, 50) };
+    if (p.alt) o[k].alt = texte(p.alt, 160);
+  }
+  return o;
+}
+export function textes(v, specs) { // specs : { identifiant: longueur maximale }
+  if (v === undefined || v === null) return {};
+  if (typeof v !== 'object' || Array.isArray(v)) throw new Error('textes refusés');
+  const o = {};
+  for (const k of Object.keys(v)) {
+    if (!(k in specs)) continue;
+    if (typeof v[k] !== 'string') throw new Error('texte refusé');
+    const t = v[k].replace(/\r/g, '').trim();
+    if (!t || t.length > specs[k] || !TEXTE_LIGNES.test(t) || (t.match(/\n/g) || []).length > 3) throw new Error('texte refusé');
+    o[k] = t;
+  }
+  return o;
+}
+export function bibliotheque(v) {
+  return liste(v || [], 80, x => { const s = texte(x, 120, true); if (!/^api\/photo\/[A-Za-z0-9_-]{20,40}$/.test(s)) throw new Error('photo refusée'); return s; });
+}
+
+/* Reconnaître une vraie image à ses premiers octets (on ne croit jamais le nom ni le type annoncé) */
+export function typeImage(u8) {
+  if (u8.length > 3 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff) return 'image/jpeg';
+  if (u8.length > 8 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4e && u8[3] === 0x47) return 'image/png';
+  if (u8.length > 12 && String.fromCharCode(...u8.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...u8.subarray(8, 12)) === 'WEBP') return 'image/webp';
+  return null;
+}

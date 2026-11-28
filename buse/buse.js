@@ -75,12 +75,17 @@
       ScrollTrigger.create({ trigger: '.ticker', start: 'top bottom', end: 'bottom top', onToggle: function (s) { loop.paused(!s.isActive); } });
 
       /* ---------- 3. Titres ligne par ligne, textes en fondu ---------- */
+      // les titres modifiables dans l'admin attendent le texte publié avant d'être découpés en lignes (sinon le texte est dupliqué)
+      var textePret = Promise.race([window.busePret || Promise.resolve(), new Promise(function (r) { setTimeout(r, 1500); })]);
       gsap.utils.toArray('h2.reveal').forEach(function (h) {
         gsap.set(h, { opacity: 1 });
-        SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-          onSplit: function (self) {
-            return gsap.from(self.lines, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: h, start: 'top 85%' } });
-          } });
+        var decouper = function () {
+          SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
+            onSplit: function (self) {
+              return gsap.from(self.lines, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: h, start: 'top 85%' } });
+            } });
+        };
+        if (h.hasAttribute('data-texte')) textePret.then(decouper); else decouper();
       });
       ScrollTrigger.batch('.reveal:not(h2)', { start: 'top 88%', onEnter: function (b) {
         gsap.to(b, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', overwrite: true });

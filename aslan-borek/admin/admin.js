@@ -32,7 +32,20 @@
 
   /* ---------- Chargement ---------- */
   function lire(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function charger() { return (DEMO ? demoLire() : lire('../api/contenu')).catch(function () { return lire('../contenu.json'); }).then(function (c) {
+  var ORIG = { photos: {}, textes: {} };
+  function lireOriginaux() {
+    return fetch('../', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+      var d = new DOMParser().parseFromString(html, 'text/html');
+      d.querySelectorAll('img[data-photo]').forEach(function (im) {
+        ORIG.photos[im.dataset.photo] = { src: (im.getAttribute('src') || '').split('?')[0], alt: im.getAttribute('alt') || '', w: +im.getAttribute('width') || 3, h: +im.getAttribute('height') || 4 };
+      });
+      d.querySelectorAll('[data-texte]').forEach(function (el) {
+        var t = document.createElement('template'); t.innerHTML = el.innerHTML.replace(/<br\s*\/?>/gi, '\n');
+        ORIG.textes[el.dataset.texte] = t.content.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').trim();
+      });
+    }).catch(function () {});
+  }
+  function charger() { return lireOriginaux().then(function () { return (DEMO ? demoLire() : lire('../api/contenu')); }).catch(function () { return lire('../contenu.json'); }).then(function (c) {
     publie = c;
     var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     b = saved && saved.base === JSON.stringify(c) ? saved.data : clone(c); // brouillon gardé s'il part de la version en ligne
@@ -204,6 +217,124 @@
   $('#add-insta').addEventListener('click', function () { b.instagram.push({ lien: '' }); renderLiens(); save(); var l = $$('#insta input'); l[l.length - 1].focus(); });
   $('#add-marche').addEventListener('click', function () { b.marches.push({ nom: '', quand: '', adresse: '' }); renderLiens(); save(); var l = $$('#marches .item-edit'); $('input', l[l.length - 1]).focus(); });
 
+  /* ---------- Photos ---------- */
+  var urlPhoto = function (src) { return /^data:/.test(src) ? src : '../' + src; };
+  function photoDe(id) { var p = (b.photos || {})[id], o = ORIG.photos[id] || {}; return p ? p : { src: o.src, x: 50, y: 50 }; }
+  function renderPhotos() {
+    b.photos = b.photos || {}; b.bibliotheque = b.bibliotheque || [];
+    var g = $('#ph-grid'); g.textContent = '';
+    Object.keys(CFG.photos || {}).forEach(function (id) {
+      if (!ORIG.photos[id]) return;
+      var p = photoDe(id), was = (publie.photos || {})[id];
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'ph-card' + (JSON.stringify(was || null) !== JSON.stringify(b.photos[id] || null) ? ' changed' : '');
+      var im = document.createElement('img'); im.src = urlPhoto(p.src); im.alt = ''; im.style.objectPosition = p.x + '% ' + p.y + '%'; im.loading = 'lazy';
+      var t = document.createElement('b'); t.textContent = CFG.photos[id];
+      var sm = document.createElement('small'); sm.textContent = b.photos[id] ? 'Changée' : 'Photo d\'origine';
+      btn.append(im, t, sm); btn.setAttribute('aria-label', 'Changer la photo : ' + CFG.photos[id]);
+      btn.addEventListener('click', function () { ouvrirPhoto(id); });
+      g.appendChild(btn);
+    });
+  }
+  var ph = null, dlgPh = $('#photo');
+  function ouvrirPhoto(id) {
+    var p = photoDe(id), o = ORIG.photos[id];
+    ph = { id: id, src: p.src, x: p.x, y: p.y };
+    $('#photo-title').textContent = CFG.photos[id];
+    $('#cadre').style.aspectRatio = o.w + ' / ' + o.h;
+    $('#ph-alt').value = (b.photos[id] && b.photos[id].alt) || (b.photos[id] && /^(api|data)/.test(b.photos[id].src) ? '' : o.alt);
+    $('#ph-err').textContent = ''; $('#ph-biblio').hidden = true;
+    cadre(); dlgPh.showModal();
+  }
+  function cadre() {
+    $('#cadre-img').src = urlPhoto(ph.src); $('#cadre-img').style.objectPosition = ph.x + '% ' + ph.y + '%';
+    $('#cadre-point').style.left = ph.x + '%'; $('#cadre-point').style.top = ph.y + '%';
+  }
+  (function () { // toucher ou glisser sur la photo : le point important reste visible
+    var c = $('#cadre'), actif = false;
+    function pos(e) { var r = c.getBoundingClientRect(); ph.x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100))); ph.y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100))); cadre(); }
+    c.addEventListener('pointerdown', function (e) { actif = true; c.setPointerCapture(e.pointerId); pos(e); });
+    c.addEventListener('pointermove', function (e) { if (actif) pos(e); });
+    c.addEventListener('pointerup', function () { actif = false; });
+  })();
+  function compresser(fichier, max) {
+    return new Promise(function (ok, ko) {
+      var u = URL.createObjectURL(fichier), im = new Image();
+      im.onload = function () {
+        var r = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (bl) {
+          if (bl && bl.type === 'image/webp') ok(bl);
+          else c.toBlob(function (j) { j ? ok(j) : ko(new Error('La photo n\'a pas pu être préparée.')); }, 'image/jpeg', 0.85);
+        }, 'image/webp', 0.82);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); ko(new Error('Ce fichier n\'est pas une photo.')); };
+      im.src = u;
+    });
+  }
+  $('#ph-fichier').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    var lab = $('#ph-fichier').parentNode, err = $('#ph-err'); err.textContent = ''; lab.classList.add('occupe'); lab.lastChild.textContent = ' Envoi de la photo…';
+    compresser(f, DEMO ? 900 : 1600).then(function (bl) {
+      if (DEMO) return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok({ src: fr.result }); }; fr.readAsDataURL(bl); });
+      return fetch('/api/photo', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': bl.type }, body: bl })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.status === 401) { dlgPh.close(); askLogin('Session terminée : reconnectez-vous.'); throw new Error(''); }
+          if (!r.ok) throw new Error(d.erreur || 'La photo n\'a pas pu être envoyée.'); return d; }); });
+    }).then(function (d) {
+      ph.src = d.src; ph.x = 50; ph.y = 50; $('#ph-alt').value = '';
+      if (!DEMO && b.bibliotheque.indexOf(d.src) < 0) b.bibliotheque.unshift(d.src);
+      cadre();
+    }).catch(function (e) { if (e.message) err.textContent = e.message; })
+      .then(function () { lab.classList.remove('occupe'); lab.lastChild.textContent = ' Prendre ou choisir une photo'; });
+  });
+  $('#ph-biblio-btn').addEventListener('click', function () {
+    var box = $('#ph-biblio'); box.hidden = !box.hidden; if (box.hidden) return; box.textContent = '';
+    var vus = {}, liste = [];
+    Object.keys(ORIG.photos).forEach(function (k) { var s2 = ORIG.photos[k].src; if (!vus[s2]) { vus[s2] = 1; liste.push(s2); } });
+    (b.bibliotheque || []).forEach(function (s2) { if (!vus[s2]) { vus[s2] = 1; liste.push(s2); } });
+    liste.forEach(function (s2) {
+      var bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('aria-pressed', s2 === ph.src ? 'true' : 'false'); bt.setAttribute('aria-label', 'Choisir cette photo');
+      var im = document.createElement('img'); im.src = urlPhoto(s2); im.alt = ''; im.loading = 'lazy'; bt.appendChild(im);
+      bt.addEventListener('click', function () { ph.src = s2; ph.x = 50; ph.y = 50; cadre(); box.hidden = true; });
+      box.appendChild(bt);
+    });
+  });
+  $('#ph-origine').addEventListener('click', function () { var o = ORIG.photos[ph.id]; ph.src = o.src; ph.x = 50; ph.y = 50; $('#ph-alt').value = o.alt; cadre(); });
+  $('#ph-ok').addEventListener('click', function () {
+    var o = ORIG.photos[ph.id], alt = $('#ph-alt').value.trim();
+    if (ph.src === o.src && ph.x === 50 && ph.y === 50 && (!alt || alt === o.alt)) delete b.photos[ph.id];
+    else { b.photos[ph.id] = { src: ph.src, x: ph.x, y: ph.y }; if (alt && alt !== o.alt) b.photos[ph.id].alt = alt; }
+    dlgPh.close(); renderPhotos(); save();
+  });
+
+  /* ---------- Textes ---------- */
+  function renderTextes() {
+    b.textes = b.textes || {};
+    var box = $('#tx-liste'); box.textContent = '';
+    Object.keys(CFG.textes || {}).forEach(function (id) {
+      if (!(id in ORIG.textes)) return;
+      var spec = CFG.textes[id], orig = ORIG.textes[id];
+      var w = document.createElement('div'); w.className = 'tx-item' + (b.textes[id] !== undefined ? ' changed' : '');
+      var l = document.createElement('label'); l.className = 'field';
+      var sp = document.createElement('span'); sp.textContent = spec.label;
+      var ta = document.createElement('textarea'); ta.value = b.textes[id] !== undefined ? b.textes[id] : orig; ta.maxLength = spec.max; ta.rows = spec.max > 90 ? 4 : 2;
+      l.append(sp, ta);
+      var bas = document.createElement('div'); bas.className = 'bas';
+      var cpt = document.createElement('span'); cpt.textContent = ta.value.length + ' / ' + spec.max;
+      var re = document.createElement('button'); re.type = 'button'; re.textContent = 'Texte d\'origine'; re.hidden = b.textes[id] === undefined;
+      bas.append(cpt, re); w.append(l, bas); box.appendChild(w);
+      ta.addEventListener('input', function () {
+        var v = ta.value.replace(/\r/g, '');
+        if (!v.trim() || v.trim() === orig) delete b.textes[id]; else b.textes[id] = v;
+        cpt.textContent = ta.value.length + ' / ' + spec.max; re.hidden = b.textes[id] === undefined;
+        w.classList.toggle('changed', b.textes[id] !== undefined); save();
+      });
+      re.addEventListener('click', function () { delete b.textes[id]; ta.value = orig; re.hidden = true; w.classList.remove('changed'); cpt.textContent = orig.length + ' / ' + spec.max; save(); });
+    });
+  }
+
   /* ---------- Aperçu en direct ---------- */
   var frame = $('#preview'), frameReady = false;
   function sendPreview() { if (frameReady) frame.contentWindow.postMessage({ type: 'admin-apercu', contenu: propre() }, location.origin); }
@@ -229,6 +360,8 @@
     Object.keys(c.carte).forEach(function (k) { c.carte[k] = c.carte[k].filter(function (d) { return d.nom; }); });
     c.instagram = (c.instagram || []).filter(function (x) { return x.lien && IG.test(x.lien); });
     c.marches = (c.marches || []).filter(function (m) { return m.nom; });
+    c.textes = c.textes || {}; Object.keys(c.textes).forEach(function (k) { c.textes[k] = c.textes[k].trim(); if (!c.textes[k]) delete c.textes[k]; });
+    c.photos = c.photos || {}; c.bibliotheque = c.bibliotheque || [];
     return c;
   }
   function changes() {
@@ -254,6 +387,14 @@
     var ao = a.annonce || {}, an = c.annonce || {};
     var vo = ao.afficher && ao.texte ? ao.texte : '', vn = an.afficher && an.texte ? an.texte : '';
     if (vo !== vn) out.push(['Annonce', vo || 'aucune', vn || 'aucune']);
+    Object.keys(CFG.photos || {}).forEach(function (id) {
+      if (JSON.stringify((a.photos || {})[id] || null) !== JSON.stringify(c.photos[id] || null)) out.push(['Photo « ' + CFG.photos[id] + ' »', null, c.photos[id] ? 'changée' : 'photo d\'origine']);
+    });
+    var court = function (t) { t = String(t || '').replace(/\n/g, ' '); return t.length > 40 ? t.slice(0, 40) + '…' : t; };
+    Object.keys(CFG.textes || {}).forEach(function (id) {
+      var av = (a.textes || {})[id], ap = c.textes[id];
+      if (av !== ap) out.push(['Texte « ' + CFG.textes[id].label + ' »', court(av !== undefined ? av : ORIG.textes[id]), court(ap !== undefined ? ap : ORIG.textes[id])]);
+    });
     if (JSON.stringify(a.instagram || []) !== JSON.stringify(c.instagram)) out.push(['Instagram', null, c.instagram.length + ' publication(s)']);
     if (JSON.stringify(a.marches || []) !== JSON.stringify(c.marches)) out.push(['Marchés', null, c.marches.length ? c.marches.map(function (m) { return m.nom; }).join(', ') : 'aucun']);
     return out;
@@ -264,7 +405,7 @@
     s.className = 'status ' + (n ? 'todo' : 'ok');
     $('#pub').hidden = !n; $('#go').textContent = 'Publier (' + n + ')';
   }
-  function renderAll() { renderCarte(); renderAnnonce(); renderLiens(); updateStatus(); }
+  function renderAll() { renderCarte(); renderAnnonce(); renderPhotos(); renderTextes(); renderLiens(); updateStatus(); }
 
   $('#undo').addEventListener('click', function () {
     if (!confirm('Annuler toutes les modifications non publiées ?')) return;

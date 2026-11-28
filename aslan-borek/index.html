@@ -504,7 +504,7 @@ footer a{display:inline-block;padding-block:4px}
     </div>
     <div class="affiche-bottom">
       <p class="annonce" id="annonce" role="status" hidden><span></span></p>
-      <p class="affiche-tag">Pâte à pain étalée à la main, garnie et dorée sur la plaque, sous vos yeux. Sur les marchés et à vos événements.</p>
+      <p class="affiche-tag" data-texte="accroche">Pâte à pain étalée à la main, garnie et dorée sur la plaque, sous vos yeux. Sur les marchés et à vos événements.</p>
       <div class="affiche-cta"><a class="btn btn-cream" href="traiteur/">Réserver le camion</a><a class="btn btn-line" href="#camion">Où est le camion&nbsp;?</a></div>
     </div>
   </section>
@@ -526,23 +526,23 @@ footer a{display:inline-block;padding-block:4px}
   <section id="fait-main">
     <div class="wrap">
       <p class="kicker" aria-hidden="true">★ Fait main</p>
-      <h2 class="reveal">Du pâton au börek.</h2>
-      <p class="lead reveal">Chaque börek part d'un pâton de pâte à pain, étalé à la main sur la planche. On garnit avec des produits frais et locaux, puis on cuit sur la plaque avec une noisette de beurre salé.</p>
+      <h2 class="reveal" data-texte="etapes-titre">Du pâton au börek.</h2>
+      <p class="lead reveal" data-texte="etapes-intro">Chaque börek part d'un pâton de pâte à pain, étalé à la main sur la planche. On garnit avec des produits frais et locaux, puis on cuit sur la plaque avec une noisette de beurre salé.</p>
       <div class="steps">
         <div class="step reveal"><figure>
           <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=21" data-src="video/etape-1.mp4?v=21" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
-          <figcaption>On étale.</figcaption></figure>
-          <p>Fine comme une feuille, à la main sur la planche.</p>
+          <figcaption data-texte="etape-1-titre">On étale.</figcaption></figure>
+          <p data-texte="etape-1-texte">Fine comme une feuille, à la main sur la planche.</p>
         </div>
         <div class="step reveal"><figure>
           <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=21" data-src="video/etape-2.mp4?v=21" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
-          <figcaption>On garnit.</figcaption></figure>
-          <p>Féta, oignons, persil, épices et votre garniture.</p>
+          <figcaption data-texte="etape-2-titre">On garnit.</figcaption></figure>
+          <p data-texte="etape-2-texte">Féta, oignons, persil, épices et votre garniture.</p>
         </div>
         <div class="step reveal"><figure>
           <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=21" data-src="video/etape-3.mp4?v=21" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
-          <figcaption>On dore.</figcaption></figure>
-          <p>Sur la plaque, au beurre salé. Plié, servi chaud.</p>
+          <figcaption data-texte="etape-3-titre">On dore.</figcaption></figure>
+          <p data-texte="etape-3-texte">Sur la plaque, au beurre salé. Plié, servi chaud.</p>
         </div>
       </div>
     </div>
@@ -554,7 +554,7 @@ footer a{display:inline-block;padding-block:4px}
       <p class="lion-bubble" aria-hidden="true">Moi&nbsp;? Chèvre-miel, toujours.</p>
       <p class="kicker" aria-hidden="true">★ La carte</p>
       <h2 class="reveal"><span data-compte>Onze</span> façons de craquer.</h2>
-      <p class="lead reveal">Végé ou viande, garni à la commande. Prix affichés au camion&nbsp;: ils varient selon le marché.</p>
+      <p class="lead reveal" data-texte="carte-intro">Végé ou viande, garni à la commande. Prix affichés au camion&nbsp;: ils varient selon le marché.</p>
       <div class="menu-grid">
         <div data-liste="vege">
           <h3>Végétariens</h3><!-- garnitures modifiables dans l'admin (contenu.json) -->
@@ -585,8 +585,8 @@ footer a{display:inline-block;padding-block:4px}
       <div class="relief-shade"></div>
     </div>
     <div class="wrap relief-text">
-      <h2>Roquette en dernier.</h2>
-      <p>Une poignée fraîche au moment de servir. Rien n'attend sous une cloche.</p>
+      <h2 data-texte="relief-titre">Roquette en dernier.</h2>
+      <p data-texte="relief-texte">Une poignée fraîche au moment de servir. Rien n'attend sous une cloche.</p>
     </div>
   </section>
 
@@ -594,13 +594,13 @@ footer a{display:inline-block;padding-block:4px}
     <div class="wrap truck">
       <div class="truck-photos reveal">
         <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=21" data-src="video/camion.mp4?v=21" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video>
-        <img src="img/camion-marche.webp?v=21" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
-        <img src="img/camion-profil.webp?v=21" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
+        <img data-photo="camion-1" src="img/camion-marche.webp?v=21" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
+        <img data-photo="camion-2" src="img/camion-profil.webp?v=21" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
       </div>
       <div>
         <p class="kicker" aria-hidden="true">★ Le camion</p>
-      <h2 class="reveal">Cherchez le lion rouge.</h2>
-        <p class="lead reveal">Notre cuisine roule dans un Citroën Type H tout blanc. Carreaux bleus dedans, lion rouge dehors&nbsp;: c'est nous.</p>
+      <h2 class="reveal" data-texte="camion-titre">Cherchez le lion rouge.</h2>
+        <p class="lead reveal" data-texte="camion-intro">Notre cuisine roule dans un Citroën Type H tout blanc. Carreaux bleus dedans, lion rouge dehors&nbsp;: c'est nous.</p>
         <div class="find reveal">
           <b>Où est le camion cette semaine&nbsp;?</b>
           <!-- À COMPLÉTER : liste des marchés (jour, lieu, horaires) -->
@@ -615,8 +615,8 @@ footer a{display:inline-block;padding-block:4px}
     <div class="wrap">
       <div>
         <p class="kicker" aria-hidden="true">★ Traiteur</p>
-      <h2 class="reveal">Un camion. Votre fête.</h2>
-        <p class="lead reveal">Mariage, anniversaire, fête d'entreprise&nbsp;: on se gare, on étale, on cuit en direct pour vos invités.</p>
+      <h2 class="reveal" data-texte="evenements-titre">Un camion. Votre fête.</h2>
+        <p class="lead reveal" data-texte="evenements-intro">Mariage, anniversaire, fête d'entreprise&nbsp;: on se gare, on étale, on cuit en direct pour vos invités.</p>
         <ul class="reveal">
           <li>Cuisson sur place, servi chaud</li>
           <li>Carte végétarienne et viande</li>
@@ -628,7 +628,7 @@ footer a{display:inline-block;padding-block:4px}
         <p class="contact-links">Ou appelez directement <a href="tel:+33767444974">Arnaud</a> · <a href="tel:+33767587809">Damla</a> · <a href="mailto:aslan.borek.bxl@gmail.com?subject=Demande%20traiteur">par e-mail</a></p>
       </div>
       <div>
-      <img src="img/comptoir-evenement.webp?v=21" alt="Le camion installé dans une salle pour un repas d'entreprise, tables dressées au fond" loading="lazy" width="1000" height="750">
+      <img data-photo="evenements" src="img/comptoir-evenement.webp?v=21" alt="Le camion installé dans une salle pour un repas d'entreprise, tables dressées au fond" loading="lazy" width="1000" height="750">
         <img class="truck-cut" src="img/camion-detoure.webp?v=21" alt="" width="766" height="767" loading="lazy">
       </div>
     </div>
@@ -668,8 +668,8 @@ footer a{display:inline-block;padding-block:4px}
 <script src="vendor/ScrollTrigger.min.js?v=21" defer></script>
 <script src="vendor/SplitText.min.js?v=21" defer></script>
 <script src="vendor/lenis.min.js?v=21" defer></script>
-<script src="contenu.js?v=22" defer></script>
-<script src="animations.js?v=22" defer></script>
+<script src="contenu.js?v=23" defer></script>
+<script src="animations.js?v=23" defer></script>
 <script src="hero-video.js?v=21" defer></script>
 <script src="effects.js?v=21" defer></script>
 <script src="consent.js?v=21" defer></script>

@@ -605,15 +605,15 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
         <img class="bean b3" src="img/logo-blanc-grain.webp?v=15" alt="" width="70" height="75">
       </h1>
       <p class="slogan">Wherever you go</p>
-      <p class="hero-sub">Espresso, lattes et boissons sans café, servis à Bruxelles depuis notre petit camion noir.</p>
+      <p class="hero-sub" data-texte="hero">Espresso, lattes et boissons sans café, servis à Bruxelles depuis notre petit camion noir.</p>
       <div class="hero-cta">
         <a class="pill pill-white" href="#carte">Voir la carte</a>
         <a class="pill pill-line" href="#evenements">Privatiser le camion</a>
       </div>
     </div>
     <div class="hero-photos">
-    <figure class="polaroid p1"><img src="img/latte-art.webp?v=15" alt="Un latte avec un cœur en mousse, dans un gobelet Büse" width="700" height="933"><span>flat white ♥</span></figure>
-    <figure class="polaroid p2"><img src="img/cappuccino-main.webp?v=15" alt="Un latte tenu devant le camion Büse ouvert" width="700" height="933"><span>latte, à emporter</span></figure>
+    <figure class="polaroid p1"><img data-photo="polaroid-1" src="img/latte-art.webp?v=15" alt="Un latte avec un cœur en mousse, dans un gobelet Büse" width="700" height="933"><span data-texte="polaroid-1-legende">flat white ♥</span></figure>
+    <figure class="polaroid p2"><img data-photo="polaroid-2" src="img/cappuccino-main.webp?v=15" alt="Un latte tenu devant le camion Büse ouvert" width="700" height="933"><span data-texte="polaroid-2-legende">latte, à emporter</span></figure>
     </div>
   </section>
 
@@ -627,13 +627,13 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
       <div class="menu-head">
         <div>
           <p class="kicker">La carte</p>
-          <h2 class="reveal">Du grain,<br>ou pas.</h2>
+          <h2 class="reveal" data-texte="carte-titre">Du grain,<br>ou pas.</h2>
         </div>
-        <p class="lead reveal">Le café classique, les boissons sans café pour celles et ceux qui préfèrent, et deux specials maison.</p>
+        <p class="lead reveal" data-texte="carte-intro">Le café classique, les boissons sans café pour celles et ceux qui préfèrent, et deux specials maison.</p>
       </div>
 
       <div class="signatures">
-        <article class="sig photo reveal"><img class="bg" src="img/matcha-latte.webp?v=15" alt="" width="700" height="933" loading="lazy"><span class="tag ete">No beans</span><span class="tag hiver">Winter</span><span class="price ete">5,00 €</span><span class="price hiver">6,00 €</span><h3 class="ete">Matcha<br>latte</h3><h3 class="hiver">Matcha coco<br>vanille</h3><p>Chaud ou glacé.</p></article>
+        <article class="sig photo reveal"><img class="bg" data-photo="carte-boisson" src="img/matcha-latte.webp?v=15" alt="" width="700" height="933" loading="lazy"><span class="tag ete">No beans</span><span class="tag hiver">Winter</span><span class="price ete">5,00 €</span><span class="price hiver">6,00 €</span><h3 class="ete">Matcha<br>latte</h3><h3 class="hiver">Matcha coco<br>vanille</h3><p>Chaud ou glacé.</p></article>
         <article class="sig ube reveal"><span class="tag ete">No beans</span><span class="tag hiver">Winter</span><span class="price ete">5,50 €</span><span class="price hiver">6,00 €</span><svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><path d="M14 22h72l-8 92H22z" fill="#fff"/><path d="M10 14h80v10H10z" fill="#fff"/><path d="M8 8h84v8H8z" fill="#111"/><path d="M26 50h48l-3 40H29z" fill="none"/><text x="50" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#7B55B0">BÜSE</text></svg><h3 class="ete">Ube<br>latte</h3><h3 class="hiver">Ube coco<br>latte</h3><p class="ete">Sans café.</p><p class="hiver">Ube et lait de coco.</p></article>
         <article class="sig tahini reveal"><span class="tag">Special</span><span class="price">6,00 €</span><svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><path d="M14 22h72l-8 92H22z" fill="#fff"/><path d="M10 14h80v10H10z" fill="#fff"/><path d="M8 8h84v8H8z" fill="#111"/><path d="M26 50h48l-3 40H29z" fill="none"/><text x="50" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#B67C12">BÜSE</text></svg><h3>Honey<br>tahini</h3><p>Espresso, lait, tahini, miel, cannelle.</p></article>
         <article class="sig bonbon reveal"><span class="tag">Special</span><span class="price">6,00 €</span><svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><path d="M14 22h72l-8 92H22z" fill="#fff"/><path d="M10 14h80v10H10z" fill="#fff"/><path d="M8 8h84v8H8z" fill="#111"/><path d="M26 50h48l-3 40H29z" fill="none"/><text x="50" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#D14E86">BÜSE</text></svg><h3>Bonbon<br>latte</h3><p>Espresso, lait concentré sucré.</p></article>
@@ -698,13 +698,13 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
   <section class="moments" aria-labelledby="moments-titre">
     <div class="wrap">
       <p class="kicker" style="color:var(--pink)">Au camion</p>
-      <h2 id="moments-titre" class="reveal">Une pause,<br>un sourire.</h2>
-      <p class="lead reveal">Un latte entre deux étals, un matcha au soleil. Même les chiens du quartier passent dire bonjour.</p>
+      <h2 id="moments-titre" class="reveal" data-texte="moments-titre">Une pause,<br>un sourire.</h2>
+      <p class="lead reveal" data-texte="moments-intro">Un latte entre deux étals, un matcha au soleil. Même les chiens du quartier passent dire bonjour.</p>
     </div>
     <div class="strip" tabindex="0" aria-label="Photos de Büse, faites défiler horizontalement">
-      <figure><img src="img/menu-papier.webp?v=15" alt="Un latte posé sur le menu Büse, imprimé en rouge" width="700" height="933" loading="lazy"><figcaption>La carte du jour</figcaption></figure>
-      <figure><img src="img/chiens.webp?v=15" alt="Deux chiens assis devant le camion Büse" width="700" height="933" loading="lazy"><figcaption>Les habitués</figcaption></figure>
-      <figure><img src="img/comptoir-machine.webp?v=15" alt="La machine à espresso dans le coffre ouvert du camion" width="700" height="933" loading="lazy"><figcaption>La machine, dans le coffre</figcaption></figure>
+      <figure><img data-photo="galerie-1" src="img/menu-papier.webp?v=15" alt="Un latte posé sur le menu Büse, imprimé en rouge" width="700" height="933" loading="lazy"><figcaption data-texte="galerie-1-legende">La carte du jour</figcaption></figure>
+      <figure><img data-photo="galerie-2" src="img/chiens.webp?v=15" alt="Deux chiens assis devant le camion Büse" width="700" height="933" loading="lazy"><figcaption data-texte="galerie-2-legende">Les habitués</figcaption></figure>
+      <figure><img data-photo="galerie-3" src="img/comptoir-machine.webp?v=15" alt="La machine à espresso dans le coffre ouvert du camion" width="700" height="933" loading="lazy"><figcaption data-texte="galerie-3-legende">La machine, dans le coffre</figcaption></figure>
     </div>
     <p class="strip-hint" aria-hidden="true">← faites glisser →</p>
   </section>
@@ -713,15 +713,15 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
     <div class="wrap truck-grid">
       <div>
         <p class="kicker">Le camion</p>
-        <h2 class="reveal">Petit camion,<br>grand café.</h2>
-        <p class="lead reveal">Un Piaggio Ape tout noir, une machine à espresso dans le coffre, et le hayon qui s'ouvre en comptoir. Il se gare là où vous êtes.</p>
+        <h2 class="reveal" data-texte="camion-titre">Petit camion,<br>grand café.</h2>
+        <p class="lead reveal" data-texte="camion-intro">Un Piaggio Ape tout noir, une machine à espresso dans le coffre, et le hayon qui s'ouvre en comptoir. Il se gare là où vous êtes.</p>
         <div class="specs reveal">
           <div><b>2,74 m</b><span>de long</span></div>
           <div><b>3</b><span>roues</span></div>
           <div><b>1</b><span>machine</span></div>
         </div>
         <div class="truck-photo single reveal">
-          <img src="img/camion-marche.webp?v=15" alt="Le camion Büse garé sur un marché" width="700" height="933" loading="lazy">
+          <img data-photo="camion" src="img/camion-marche.webp?v=15" alt="Le camion Büse garé sur un marché" width="700" height="933" loading="lazy">
         </div>
       </div>
       <img class="plan reveal" src="img/plan-camion.webp?v=15" alt="Plan technique du camion Büse : 2,74 m de long, 1,72 m de haut, 1,26 m de large" width="1254" height="1254" loading="lazy">
@@ -732,8 +732,8 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
     <div class="wrap events-grid">
       <div>
         <p class="kicker" style="color:var(--pink)">Événements privés</p>
-        <h2 class="reveal">Büse à votre<br>événement.</h2>
-        <p class="lead reveal">Le petit camion noir se gare chez vous et sert vos invités&nbsp;: espresso, lattes, matcha, specials, chauds ou glacés.</p>
+        <h2 class="reveal" data-texte="evenements-titre">Büse à votre<br>événement.</h2>
+        <p class="lead reveal" data-texte="evenements-intro">Le petit camion noir se gare chez vous et sert vos invités&nbsp;: espresso, lattes, matcha, specials, chauds ou glacés.</p>
         <ul class="perks reveal">
           <li>Un vrai bar à café sur roues, qui se faufile partout</li>
           <li>La carte complète, café et sans café, adaptée à votre événement</li>
@@ -742,7 +742,7 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
         <div class="occasions reveal" role="group" aria-label="Choisir une occasion">
           <button type="button" data-type="Mariage">Mariage</button><button type="button" data-type="Anniversaire">Anniversaire</button><button type="button" data-type="Bureau, séminaire, événement d'entreprise">Bureau &amp; séminaire</button><button type="button" data-type="Lancement, boutique, pop-up">Lancement</button><button type="button" data-type="Shooting, tournage">Shooting &amp; tournage</button><button type="button" data-type="Autre">Fête de quartier</button>
         </div>
-        <img class="ev-photo reveal" src="img/camion-profil.webp?v=15" alt="Le camion Büse de profil, prêt à partir" width="700" height="933" loading="lazy">
+        <img class="ev-photo reveal" data-photo="evenements" src="img/camion-profil.webp?v=15" alt="Le camion Büse de profil, prêt à partir" width="700" height="933" loading="lazy">
       </div>
 
       <form class="ev-form reveal" id="ev-form" novalidate>
@@ -816,7 +816,7 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
   <section id="trouver" class="find">
     <div class="wrap">
       <p class="kicker">Nous trouver</p>
-      <h2 class="reveal">Wherever<br>you go.</h2>
+      <h2 class="reveal" data-texte="trouver-titre">Wherever<br>you go.</h2>
       <div class="find-card reveal">
         <div>
           <h3 class="mono" style="font-size:1.1rem">Où est le camion cette semaine&nbsp;?</h3>
@@ -824,7 +824,7 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
           <p>On annonce nos marchés et nos emplacements chaque semaine sur Instagram. Pour un événement privé, <a href="#evenements">demandez un devis</a>.</p>
           <a class="pill pill-red" href="https://www.instagram.com/buse.coffee/">Suivre @buse.coffee</a>
         </div>
-        <img src="img/camion-parc.webp?v=15" alt="Le camion Büse, hayon ouvert, devant un parc" width="700" height="933" loading="lazy">
+        <img data-photo="trouver" src="img/camion-parc.webp?v=15" alt="Le camion Büse, hayon ouvert, devant un parc" width="700" height="933" loading="lazy">
       </div>
       <!-- Remplis par consent.js (listes MARCHES et INSTAGRAM_POSTS) : cachés tant qu'ils sont vides -->
       <div id="marches" class="marches" hidden>
@@ -870,8 +870,8 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
 <script src="vendor/ScrollTrigger.min.js?v=15" defer></script>
 <script src="vendor/SplitText.min.js?v=15" defer></script>
 <script src="vendor/lenis.min.js?v=15" defer></script>
-<script src="buse.js?v=15" defer></script>
-<script src="contenu.js?v=15" defer></script>
+<script src="contenu.js?v=16" defer></script>
+<script src="buse.js?v=16" defer></script>
 <script src="evenements.js?v=15" defer></script>
 <script src="consent.js?v=15" defer></script>
 </body>

@@ -104,7 +104,7 @@
           } });
       };
       // « Onze façons de craquer » : on attend le nombre de garnitures publié dans l'admin avant de découper le titre
-      if (h.querySelector('[data-compte]') && window.contenuPret) Promise.race([window.contenuPret, new Promise(function (r) { setTimeout(r, 1500); })]).then(decouper);
+      if ((h.querySelector('[data-compte]') || h.hasAttribute('data-texte')) && window.contenuPret) Promise.race([window.contenuPret, new Promise(function (r) { setTimeout(r, 1500); })]).then(decouper);
       else decouper();
     });
     gsap.utils.toArray('.lead.reveal, .find.reveal, ul.reveal').forEach(function (el) {
