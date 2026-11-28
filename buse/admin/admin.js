@@ -1,7 +1,7 @@
 /* Admin de Büse : voir admin/index.html. Fichier séparé pour que la page puisse interdire tout script intégré (CSP). */
 (function () {
   /* ---------- Réglages ----------
-     Fonctions serveur (Netlify) : /api/connexion (mot de passe + code à 6 chiffres) et /api/publier.
+     Fonctions serveur (Netlify) : /api/connexion (code par e-mail, puis Face ID) et /api/publier.
      Sur l'ordinateur de test : node outils/admin-local.mjs (mêmes fonctions, même sécurité). */
   var API = '/api/publier', AUTH = '/api/connexion';
   var KEY = 'buse-admin-brouillon';
@@ -35,8 +35,12 @@
   }).catch(function () { $('#status').textContent = 'Erreur'; toast('Impossible de charger le contenu du site.', true); }); }
 
   // on n'affiche rien tant que la connexion n'est pas vérifiée par le serveur
+  var faceIdConnu = false;
   fetch(AUTH, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
-    if (r.ok) charger(); else askLogin(r.status === 503 ? 'L\'admin n\'est pas encore configuré.' : '');
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      faceIdConnu = !!d.faceId;
+      if (r.ok) charger(); else askLogin(r.status === 503 ? 'L\'admin n\'est pas encore configuré.' : '');
+    });
   }).catch(function () { askLogin('Pas de connexion internet ?'); });
 
   function save() {
@@ -281,31 +285,86 @@
       .then(function () { btn.disabled = false; btn.textContent = 'Publier maintenant'; });
   });
 
-  /* ---------- Connexion : mot de passe + code à 6 chiffres, vérifiés par le serveur ---------- */
-  function askLogin(msg) {
-    $('#login').hidden = false; $('#app').hidden = true; $('#bottom').hidden = true;
-    $('#logout').hidden = true;
-    $('#login-err').textContent = msg || ''; $('#status').textContent = 'Connexion'; $('#status').className = 'status';
-    $('#pw').focus();
+  /* ---------- Connexion : Face ID en un geste, ou code reçu par e-mail ---------- */
+  var WA = window.SimpleWebAuthnBrowser, faceIdPossible = !!(WA && WA.browserSupportsWebAuthn && WA.browserSupportsWebAuthn());
+  var EMAIL_KEY = 'buse-admin-email';
+  function etape(id) { ['l-faceid', 'l-email', 'l-code'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
+  function erreur(msg) { $('#login-err').textContent = msg || ''; }
+  function post(data) {
+    return fetch(AUTH, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._ok = r.ok; return d; }); });
   }
-  $('#login-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = $('#login-form .btn'), err = $('#login-err'), code = $('#code').value.replace(/\D/g, '');
-    if (!$('#pw').value || code.length !== 6) { err.textContent = 'Entrez le mot de passe et le code à 6 chiffres.'; return; }
-    btn.disabled = true; btn.textContent = 'Vérification…'; err.textContent = '';
-    fetch(AUTH, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ motdepasse: $('#pw').value, code: code }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (x) {
-        if (!x.ok) { err.textContent = x.d.erreur || 'Connexion refusée.'; $('#code').value = ''; $('#code').focus(); return; }
-        $('#pw').value = ''; $('#code').value = '';
-        $('#login').hidden = true;
-        $('#logout').hidden = false;
-        if (publie) { $('#app').hidden = false; $('#bottom').hidden = false; updateStatus(); toast('Connecté. Vous pouvez publier.'); }
-        else charger();
-      })
-      .catch(function () { err.textContent = 'Pas de connexion internet ?'; })
-      .then(function () { btn.disabled = false; btn.textContent = 'Se connecter'; });
+  function occupe(btn, txt) { btn.disabled = !!txt; if (txt) { btn.dataset.t = btn.textContent; btn.textContent = txt; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; }
+  function askLogin(msg) {
+    $('#login').hidden = false; $('#app').hidden = true; $('#bottom').hidden = true; $('#logout').hidden = true;
+    erreur(msg); $('#status').textContent = 'Connexion'; $('#status').className = 'status';
+    var mail = ''; try { mail = localStorage.getItem(EMAIL_KEY) || ''; } catch (e) {}
+    $('#email').value = mail;
+    if (faceIdConnu && faceIdPossible) { etape('l-faceid'); $('#b-faceid').focus(); } else { etape('l-email'); $('#email').focus(); }
+  }
+  function entrer(proposerFaceId) {
+    $('#login').hidden = true; erreur(''); $('#logout').hidden = false;
+    var suite = function () {
+      if (proposerFaceId && faceIdPossible) { var vu = ''; try { vu = localStorage.getItem('buse-faceid-ici'); } catch (e) {} if (!vu) $('#propose').showModal(); }
+    };
+    if (publie) { $('#app').hidden = false; $('#bottom').hidden = false; updateStatus(); toast('Connecté. Vous pouvez publier.'); suite(); }
+    else charger().then(suite);
+  }
+  // Face ID
+  $('#b-faceid').addEventListener('click', function () {
+    var btn = this; occupe(btn, 'Face ID…'); erreur('');
+    post({ action: 'faceid-defi' }).then(function (d) {
+      if (!d._ok) throw new Error(d.erreur || 'Réessayez.');
+      return WA.startAuthentication({ optionsJSON: d.options }).then(function (rep) { return post({ action: 'faceid-verifier', id: d.id, reponse: rep }); });
+    }).then(function (d) { if (!d._ok) throw new Error(d.erreur || 'Face ID refusé.'); entrer(false); })
+      .catch(function (e) { erreur(e && e.name === 'NotAllowedError' ? 'Face ID annulé. Réessayez ou recevez un code par e-mail.' : e.message); })
+      .then(function () { occupe(btn); });
   });
+  $('#b-vers-email').addEventListener('click', function () { erreur(''); etape('l-email'); $('#email').focus(); });
+  // 1. e-mail → code
+  function demanderCode(btn) {
+    var email = $('#email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erreur('Entrez une adresse e-mail valide.'); $('#email').focus(); return; }
+    occupe(btn, 'Envoi…'); erreur('');
+    post({ action: 'code', email: email }).then(function (d) {
+      if (!d._ok) throw new Error(d.erreur || 'Réessayez.');
+      try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+      $('#code-pour').textContent = 'Code envoyé à ' + email + '. Regardez vos e-mails (et les indésirables).';
+      $('#code').value = ''; etape('l-code'); $('#code').focus();
+    }).catch(function (e) { erreur(e.message || 'Pas de connexion internet ?'); }).then(function () { occupe(btn); });
+  }
+  $('#l-email').addEventListener('submit', function (e) { e.preventDefault(); demanderCode($('#l-email .btn')); });
+  $('#b-renvoyer').addEventListener('click', function () { demanderCode(this); });
+  $('#b-autre').addEventListener('click', function () { erreur(''); etape('l-email'); $('#email').select(); });
+  // 2. code → entrer
+  $('#l-code').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('#l-code .btn'), code = $('#code').value.replace(/\D/g, '');
+    if (code.length !== 6) { erreur('Le code a 6 chiffres.'); $('#code').focus(); return; }
+    occupe(btn, 'Vérification…'); erreur('');
+    post({ action: 'verifier', email: $('#email').value.trim(), code: code }).then(function (d) {
+      if (!d._ok) { erreur(d.erreur || 'Code incorrect.'); $('#code').value = ''; $('#code').focus(); return; }
+      faceIdConnu = !!d.faceId; entrer(true);
+    }).catch(function () { erreur('Pas de connexion internet ?'); }).then(function () { occupe(btn); });
+  });
+  $('#code').addEventListener('input', function () { if (this.value.replace(/\D/g, '').length === 6) $('#l-code').requestSubmit(); });
+  // proposer Face ID après le code
+  $('#b-activer').addEventListener('click', function () {
+    var btn = this; occupe(btn, 'Activation…');
+    post({ action: 'faceid-options' }).then(function (o) {
+      if (!o._ok) throw new Error(o.erreur);
+      delete o._ok;
+      return WA.startRegistration({ optionsJSON: o });
+    }).then(function (rep) { return post({ action: 'faceid-activer', reponse: rep, appareil: /iPhone/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Ordinateur' }); })
+      .then(function (d) {
+        if (!d._ok) throw new Error(d.erreur);
+        try { localStorage.setItem('buse-faceid-ici', '1'); } catch (e) {}
+        faceIdConnu = true; $('#propose').close(); toast('Face ID activé. La prochaine fois, un seul geste.');
+      })
+      .catch(function (e) { $('#propose').close(); toast(e && e.name === 'NotAllowedError' ? 'Face ID pas activé. Vous pourrez réessayer à la prochaine connexion.' : 'Face ID n\'a pas pu être activé.', true); })
+      .then(function () { occupe(btn); });
+  });
+  $('#b-plus-tard').addEventListener('click', function () { try { localStorage.setItem('buse-faceid-ici', 'plus-tard'); } catch (e) {} });
   $('#logout').addEventListener('click', function () {
     fetch(AUTH, { method: 'DELETE', credentials: 'same-origin' }).then(function () { location.reload(); });
   });

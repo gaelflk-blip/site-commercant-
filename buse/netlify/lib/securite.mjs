@@ -2,10 +2,11 @@
    Rien ici n'est secret : les secrets sont dans les variables d'environnement de Netlify.
 
    Protections :
-   1. Mot de passe (stocké seulement sous forme d'empreinte scrypt) + code à 6 chiffres
-      d'une appli d'authentification (TOTP), chaque code utilisable une seule fois.
+   1. Pas de mot de passe à retenir : Face ID / empreinte (passkey, impossible à voler ou à deviner,
+      inutilisable sur un faux site), ou un code à 6 chiffres envoyé par e-mail
+      (10 minutes, 5 essais, une seule utilisation, seulement aux adresses autorisées).
    2. Blocage après trop d'essais ratés (par adresse IP et au total).
-   3. Session signée (HMAC), cookie HttpOnly + Secure + SameSite=Strict, 8 heures maximum.
+   3. Session signée (HMAC), cookie HttpOnly + Secure + SameSite=Strict, 30 jours maximum.
    4. Requêtes acceptées seulement depuis le site lui-même (en-tête Origin).
    5. Contenu vérifié champ par champ : seuls les champs prévus, types et longueurs limités,
       liens Instagram seulement, aucun caractère < ou >.
@@ -13,7 +14,7 @@
    7. Chaque publication est un commit : on peut revenir en arrière à tout moment. */
 import crypto from 'node:crypto';
 
-export const SESSION_HEURES = 8;
+export const SESSION_JOURS = 30; // on reste connecté 30 jours sur son téléphone (« Quitter » pour sortir)
 const ESSAIS_IP = 5, FENETRE_IP_MIN = 15;      // 5 essais ratés par IP en 15 min
 const ESSAIS_TOTAL = 20, FENETRE_TOTAL_MIN = 60; // 20 essais ratés au total en 1 h → admin fermé 1 h
 
@@ -36,56 +37,40 @@ export function ip(req, context) {
   return (context && context.ip) || req.headers.get('x-nf-client-connection-ip') || 'inconnue';
 }
 
-/* ---------- Mot de passe (scrypt) ---------- */
-// format de l'empreinte : scrypt$N$r$p$selBase64$empreinteBase64
-export function empreinte(motdepasse, sel = crypto.randomBytes(16)) {
-  const N = 32768, r = 8, p = 1;
-  const h = crypto.scryptSync(String(motdepasse).normalize('NFKC'), sel, 32, { N, r, p, maxmem: 64 * 1024 * 1024 });
-  return ['scrypt', N, r, p, sel.toString('base64'), h.toString('base64')].join('$');
+/* ---------- Code reçu par e-mail ---------- */
+export const CODE_MINUTES = 10, CODE_ESSAIS = 5, ENVOIS_MAX = 3, ENVOIS_FENETRE_MIN = 15;
+export function nouveauCode() { return String(crypto.randomInt(0, 1e6)).padStart(6, '0'); }
+// on ne garde jamais le code en clair, seulement son empreinte (HMAC avec le secret du site)
+export function empreinteCode(secret, email, code) { return crypto.createHmac('sha256', secret).update(email + '|' + code).digest('base64url'); }
+export function egal(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); }
+export function cleEmail(email) { return crypto.createHash('sha256').update(email).digest('base64url').slice(0, 24); }
+export function emailNormal(e) { return typeof e === 'string' ? e.trim().toLowerCase().slice(0, 200) : ''; }
+export function emailAutorise(env, email) {
+  return !!email && String(env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean).includes(email);
 }
-export function verifierMotDePasse(motdepasse, stocke) {
-  try {
-    const [algo, N, r, p, sel, h] = String(stocke).split('$');
-    if (algo !== 'scrypt') return false;
-    const attendu = Buffer.from(h, 'base64');
-    const calc = crypto.scryptSync(String(motdepasse).normalize('NFKC'), Buffer.from(sel, 'base64'), attendu.length, { N: +N, r: +r, p: +p, maxmem: 64 * 1024 * 1024 });
-    return crypto.timingSafeEqual(calc, attendu);
-  } catch { return false; }
+export async function envoyerCode(env, email, code, fetchFn = fetch) {
+  // service d'envoi d'e-mails Resend (gratuit jusqu'à 3 000 e-mails par mois)
+  const r = await fetchFn('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.EMAIL_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM, to: [email],
+      subject: `Votre code Büse : ${code}`,
+      text: `Votre code pour modifier le site Büse : ${code}\n\nIl est valable ${CODE_MINUTES} minutes.\nSi vous n'avez rien demandé, ignorez cet e-mail : personne ne peut entrer sans ce code.`
+    })
+  });
+  if (!r.ok) throw new Error('envoi e-mail ' + r.status);
 }
 
-/* ---------- Code à 6 chiffres (TOTP, RFC 6238) ---------- */
-const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-export function base32(buf) {
-  let bits = 0, val = 0, out = '';
-  for (const b of buf) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
-  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
-  return out;
-}
-function deBase32(s) {
-  const clean = String(s).toUpperCase().replace(/[^A-Z2-7]/g, ''); let bits = 0, val = 0; const out = [];
-  for (const c of clean) { val = (val << 5) | B32.indexOf(c); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
-  return Buffer.from(out);
-}
-export function codeTotp(secret, compteur) {
-  const msg = Buffer.alloc(8); msg.writeBigUInt64BE(BigInt(compteur));
-  const h = crypto.createHmac('sha1', deBase32(secret)).update(msg).digest();
-  const o = h[h.length - 1] & 15;
-  return String(((h.readUInt32BE(o) & 0x7fffffff) % 1e6)).padStart(6, '0');
-}
-// renvoie le compteur utilisé (pour refuser qu'un même code serve deux fois), ou -1
-export function verifierTotp(secret, code, maintenant = Date.now()) {
-  if (!/^\d{6}$/.test(String(code))) return -1;
-  const t = Math.floor(maintenant / 30000);
-  for (const d of [0, -1, 1]) {
-    const a = Buffer.from(codeTotp(secret, t + d)), b = Buffer.from(String(code));
-    if (crypto.timingSafeEqual(a, b)) return t + d;
-  }
-  return -1;
+/* ---------- Face ID / empreinte (passkeys, WebAuthn) ---------- */
+export function rp(env) {
+  const u = new URL(env.ADMIN_ORIGINE || env.URL);
+  return { rpID: u.hostname, origine: u.origin, rpName: env.NOM_SITE || 'Admin du site' };
 }
 
 /* ---------- Session signée ---------- */
 export function creerSession(secret, maintenant = Date.now()) {
-  const data = Buffer.from(JSON.stringify({ exp: maintenant + SESSION_HEURES * 3600e3, n: crypto.randomBytes(12).toString('base64url') })).toString('base64url');
+  const data = Buffer.from(JSON.stringify({ exp: maintenant + SESSION_JOURS * 86400e3, n: crypto.randomBytes(12).toString('base64url') })).toString('base64url');
   const sig = crypto.createHmac('sha256', secret).update(data).digest('base64url');
   return data + '.' + sig;
 }
@@ -104,7 +89,7 @@ export function lireCookie(req, nom) {
 }
 export const COOKIE = '__Host-buse-admin';
 export function cookieSession(jeton) {
-  return `${COOKIE}=${jeton}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_HEURES * 3600}`;
+  return `${COOKIE}=${jeton}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_JOURS * 86400}`;
 }
 export function cookieEfface() { return `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`; }
 

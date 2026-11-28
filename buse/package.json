@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Site de Büse. Dépendance utilisée seulement par les fonctions de l'admin sur Netlify.",
   "dependencies": {
-    "@netlify/blobs": "^11.1.12"
+    "@netlify/blobs": "^11.1.12",
+    "@simplewebauthn/server": "^13.3.3"
   }
 }
