@@ -141,6 +141,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .login .btn.big{min-height:64px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
 .login .lien{border:0;background:none;color:var(--ink);text-decoration:underline;font-weight:600;padding:12px 6px;min-height:44px}
 .login .liens{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.login #l-faceid{text-align:center}
 .login .aide{color:var(--muted);font-size:15px;margin-top:12px}
 .code-input{text-align:center;letter-spacing:.4em;font-family:var(--mono);font-size:24px!important}
 </style>
@@ -158,6 +159,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <img src="../img/logo-rouge.webp?v=15" alt="Büse" width="1028" height="479">
   <p class="err" id="login-err" role="alert"></p>
 
+  <!-- Face ID : un geste -->
+  <div id="l-faceid" hidden>
+    <button class="btn big" type="button" id="b-faceid"><span aria-hidden="true">🙂</span> Se connecter avec Face ID</button>
+    <button class="lien" type="button" id="b-vers-email">Recevoir plutôt un code par e-mail</button>
+  </div>
+
   <!-- 1. e-mail -->
   <form id="l-email" hidden>
     <label class="field"><span>Votre adresse e-mail</span><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
@@ -174,6 +181,18 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </form>
 </div>
 
+
+<!-- Proposer Face ID après la première connexion -->
+<dialog id="propose" aria-labelledby="propose-title">
+  <div class="sheet">
+    <h2 id="propose-title">La prochaine fois, Face&nbsp;ID&nbsp;?</h2>
+    <p class="note" style="font-size:16px">Plus besoin de code : vous entrerez avec votre visage ou votre empreinte, en une seconde. C'est aussi plus sûr.</p>
+    <div class="actions">
+      <button type="button" data-close id="b-plus-tard">Plus tard</button>
+      <button type="button" class="ok" id="b-activer" autofocus>Activer Face ID</button>
+    </div>
+  </div>
+</dialog>
 
 <main id="app" hidden>
   <!-- CARTE -->
@@ -283,6 +302,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="admin.js?v=5"></script>
+<script src="vendor/simplewebauthn-browser-13.3.0.min.js"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>

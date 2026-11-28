@@ -1,7 +1,7 @@
 /* Admin de Büse : voir admin/index.html. Fichier séparé pour que la page puisse interdire tout script intégré (CSP). */
 (function () {
   /* ---------- Réglages ----------
-     Fonctions serveur (Cloudflare) : /api/connexion (code par e-mail, connecté 30 jours), /api/publier et /api/contenu.
+     Fonctions serveur (Cloudflare) : /api/connexion (code par e-mail, connecté 30 jours, Face ID en bonus), /api/publier et /api/contenu.
      Sur l'ordinateur de test : wrangler pages dev (vrai moteur Cloudflare) ou node outils/admin-local.mjs. */
   var API = '/api/publier', AUTH = '/api/connexion';
   var KEY = 'buse-admin-brouillon';
@@ -36,8 +36,12 @@
   }).catch(function () { $('#status').textContent = 'Erreur'; toast('Impossible de charger le contenu du site.', true); }); }
 
   // on n'affiche rien tant que la connexion n'est pas vérifiée par le serveur
+  var faceIdConnu = false;
   fetch(AUTH, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
-    if (r.ok) charger(); else askLogin(r.status === 503 ? 'L\'admin n\'est pas encore configuré.' : '');
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      faceIdConnu = !!d.faceId;
+      if (r.ok) charger(); else askLogin(r.status === 503 ? 'L\'admin n\'est pas encore configuré.' : '');
+    });
   }).catch(function () { askLogin('Pas de connexion internet ?'); });
 
   function save() {
@@ -282,9 +286,10 @@
       .then(function () { btn.disabled = false; btn.textContent = 'Publier maintenant'; });
   });
 
-  /* ---------- Connexion : code reçu par e-mail, puis connecté 30 jours sur ce téléphone ---------- */
+  /* ---------- Connexion : code reçu par e-mail (connecté 30 jours), et en bonus Face ID ---------- */
+  var WA = window.SimpleWebAuthnBrowser, faceIdPossible = !!(WA && WA.browserSupportsWebAuthn && WA.browserSupportsWebAuthn());
   var EMAIL_KEY = 'buse-admin-email';
-  function etape(id) { ['l-email', 'l-code'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
+  function etape(id) { ['l-faceid', 'l-email', 'l-code'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
   function erreur(msg) { $('#login-err').textContent = msg || ''; }
   function post(data) {
     return fetch(AUTH, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -295,13 +300,28 @@
     $('#login').hidden = false; $('#app').hidden = true; $('#bottom').hidden = true; $('#logout').hidden = true;
     erreur(msg); $('#status').textContent = 'Connexion'; $('#status').className = 'status';
     var mail = ''; try { mail = localStorage.getItem(EMAIL_KEY) || ''; } catch (e) {}
-    $('#email').value = mail; etape('l-email'); $('#email').focus();
+    $('#email').value = mail;
+    if (faceIdConnu && faceIdPossible) { etape('l-faceid'); $('#b-faceid').focus(); } else { etape('l-email'); $('#email').focus(); }
   }
-  function entrer() {
+  function entrer(proposerFaceId) {
     $('#login').hidden = true; erreur(''); $('#logout').hidden = false;
-    if (publie) { $('#app').hidden = false; $('#bottom').hidden = false; updateStatus(); toast('Connecté pour 30 jours sur ce téléphone.'); }
-    else charger().then(function () { toast('Connecté pour 30 jours sur ce téléphone.'); });
+    var suite = function () {
+      if (proposerFaceId && faceIdPossible) { var vu = ''; try { vu = localStorage.getItem('buse-faceid-ici'); } catch (e) {} if (!vu) $('#propose').showModal(); }
+    };
+    if (publie) { $('#app').hidden = false; $('#bottom').hidden = false; updateStatus(); toast('Connecté pour 30 jours sur ce téléphone.'); suite(); }
+    else charger().then(function () { toast('Connecté pour 30 jours sur ce téléphone.'); suite(); });
   }
+  // Face ID
+  $('#b-faceid').addEventListener('click', function () {
+    var btn = this; occupe(btn, 'Face ID…'); erreur('');
+    post({ action: 'faceid-defi' }).then(function (d) {
+      if (!d._ok) throw new Error(d.erreur || 'Réessayez.');
+      return WA.startAuthentication({ optionsJSON: d.options }).then(function (rep) { return post({ action: 'faceid-verifier', id: d.id, reponse: rep }); });
+    }).then(function (d) { if (!d._ok) throw new Error(d.erreur || 'Face ID refusé.'); entrer(false); })
+      .catch(function (e) { erreur(e && e.name === 'NotAllowedError' ? 'Face ID annulé. Réessayez ou recevez un code par e-mail.' : e.message); })
+      .then(function () { occupe(btn); });
+  });
+  $('#b-vers-email').addEventListener('click', function () { erreur(''); etape('l-email'); $('#email').focus(); });
   // 1. e-mail → code
   function demanderCode(btn) {
     var email = $('#email').value.trim();
@@ -325,10 +345,27 @@
     occupe(btn, 'Vérification…'); erreur('');
     post({ action: 'verifier', email: $('#email').value.trim(), code: code }).then(function (d) {
       if (!d._ok) { erreur(d.erreur || 'Code incorrect.'); $('#code').value = ''; $('#code').focus(); return; }
-      entrer();
+      faceIdConnu = !!d.faceId; entrer(true);
     }).catch(function () { erreur('Pas de connexion internet ?'); }).then(function () { occupe(btn); });
   });
   $('#code').addEventListener('input', function () { if (this.value.replace(/\D/g, '').length === 6) $('#l-code').requestSubmit(); });
+  // proposer Face ID après le code
+  $('#b-activer').addEventListener('click', function () {
+    var btn = this; occupe(btn, 'Activation…');
+    post({ action: 'faceid-options' }).then(function (o) {
+      if (!o._ok) throw new Error(o.erreur);
+      delete o._ok;
+      return WA.startRegistration({ optionsJSON: o });
+    }).then(function (rep) { return post({ action: 'faceid-activer', reponse: rep, appareil: /iPhone/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Ordinateur' }); })
+      .then(function (d) {
+        if (!d._ok) throw new Error(d.erreur);
+        try { localStorage.setItem('buse-faceid-ici', '1'); } catch (e) {}
+        faceIdConnu = true; $('#propose').close(); toast('Face ID activé. La prochaine fois, un seul geste.');
+      })
+      .catch(function (e) { $('#propose').close(); toast(e && e.name === 'NotAllowedError' ? 'Face ID pas activé. Vous pourrez réessayer à la prochaine connexion.' : 'Face ID n\'a pas pu être activé.', true); })
+      .then(function () { occupe(btn); });
+  });
+  $('#b-plus-tard').addEventListener('click', function () { try { localStorage.setItem('buse-faceid-ici', 'plus-tard'); } catch (e) {} });
   $('#logout').addEventListener('click', function () {
     fetch(AUTH, { method: 'DELETE', credentials: 'same-origin' }).then(function () { location.reload(); });
   });

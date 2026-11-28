@@ -3,7 +3,8 @@
 
    Protections :
    1. Pas de mot de passe à retenir : un code à 6 chiffres envoyé par e-mail
-      (10 minutes, 5 essais, une seule utilisation, seulement aux adresses autorisées).
+      (10 minutes, 5 essais, une seule utilisation, seulement aux adresses autorisées),
+      et en bonus Face ID / empreinte (passkey : impossible à voler ou à deviner, inutilisable sur un faux site).
    2. Blocage après trop d'essais ratés (par adresse IP et au total).
    3. Session signée (HMAC), cookie HttpOnly + Secure + SameSite=Strict, 30 jours maximum.
    4. Requêtes acceptées seulement depuis le site lui-même (en-tête Origin).
@@ -61,6 +62,12 @@ export async function envoyerCode(env, email, code, fetchFn = fetch) {
     })
   });
   if (!r.ok) throw new Error('envoi e-mail ' + r.status);
+}
+
+/* ---------- Face ID / empreinte (passkeys, WebAuthn) ---------- */
+export function rp(env) {
+  const u = new URL(env.ADMIN_ORIGINE || env.URL);
+  return { rpID: u.hostname, origine: u.origin, rpName: env.NOM_SITE || 'Admin du site' };
 }
 
 /* ---------- Session signée ---------- */

@@ -1,10 +1,17 @@
 /* Logique des fonctions, séparée pour pouvoir la tester sur l'ordinateur (outils/admin-local.mjs).
    Connexion simple pour le commerçant : son e-mail → code à 6 chiffres reçu par e-mail
    → connecté 30 jours sur ce téléphone. Nouveau téléphone : nouveau code.
+   En bonus : Face ID / empreinte (passkey), proposé après la 1re connexion, pour ne plus attendre de code.
    La carte est enregistrée dans la base Cloudflare (pas de GitHub), avec les 10 dernières versions. */
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
+import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 import * as S from './securite.mjs';
 
 const VERSIONS = 10;
+const b64 = (u8) => Buffer.from(u8).toString('base64url');
+const u8 = (s) => new Uint8Array(Buffer.from(s, 'base64url'));
+const DEFI_MINUTES = 5;
 
 // deps : { env, store (base Cloudflare D1, voir stockage-d1.mjs), fetch, now(), delai, envoyer }
 export function connexion(deps) {
@@ -12,10 +19,11 @@ export function connexion(deps) {
     const { env, store } = deps, now = deps.now ? deps.now() : Date.now();
     if (!env.SESSION_SECRET || !env.ADMIN_EMAILS) return S.json(503, { erreur: 'Admin pas encore configuré.' });
     const connecte = () => S.sessionValide(S.lireCookie(req, S.COOKIE), env.SESSION_SECRET, now);
+    const passkeys = async () => (await store.get('passkeys', { type: 'json' })) || [];
     const ouvrirSession = (data = { ok: true }) => S.json(200, data, { 'Set-Cookie': S.cookieSession(S.creerSession(env.SESSION_SECRET, now)) });
 
     if (req.method === 'GET') {
-      return S.json(connecte() ? 200 : 401, { connecte: connecte() });
+      return S.json(connecte() ? 200 : 401, { connecte: connecte(), faceId: (await passkeys()).length > 0 });
     }
     if (!S.origineOk(req, env)) return S.json(403, { erreur: 'Origine refusée.' });
     if (req.method === 'DELETE') return S.json(200, { ok: true }, { 'Set-Cookie': S.cookieEfface() });
@@ -28,6 +36,8 @@ export function connexion(deps) {
       await new Promise(r => setTimeout(r, deps.delai ?? 500));
       return S.json(code, { erreur: msg });
     };
+
+    const { rpID, origine, rpName } = S.rp(env);
 
     switch (corps.action) {
       /* --- 1. Demander un code par e-mail --- */
@@ -59,7 +69,63 @@ export function connexion(deps) {
         }
         await store.setJSON(k, { envois: c.envois }); // le code ne sert qu'une fois
         await S.effacerEchecs(store, cle);
-        return ouvrirSession();
+        return ouvrirSession({ ok: true, faceId: (await passkeys()).length > 0 });
+      }
+      /* --- 3. Activer Face ID (déjà connecté) --- */
+      case 'faceid-options': {
+        if (!connecte()) return S.json(401, { erreur: 'Connectez-vous d\'abord.' });
+        const liste = await passkeys();
+        const options = await generateRegistrationOptions({
+          rpName, rpID, userName: 'admin', userDisplayName: rpName, userID: u8(env.ADMIN_USER_ID || b64(crypto.createHash('sha256').update(rpID).digest().subarray(0, 16))),
+          attestationType: 'none', excludeCredentials: liste.map(p => ({ id: p.id, transports: p.transports })),
+          authenticatorSelection: { residentKey: 'required', userVerification: 'required' }
+        });
+        await store.setJSON('defi-inscription', { defi: options.challenge, exp: now + DEFI_MINUTES * 60e3 });
+        return S.json(200, options);
+      }
+      case 'faceid-activer': {
+        if (!connecte()) return S.json(401, { erreur: 'Connectez-vous d\'abord.' });
+        const d = await store.get('defi-inscription', { type: 'json' });
+        await store.delete('defi-inscription');
+        if (!d || d.exp < now) return S.json(400, { erreur: 'Trop lent, réessayez.' });
+        try {
+          const v = await verifyRegistrationResponse({ response: corps.reponse, expectedChallenge: d.defi, expectedOrigin: origine, expectedRPID: rpID, requireUserVerification: true });
+          if (!v.verified) throw new Error('refusé');
+          const c = v.registrationInfo.credential;
+          const liste = (await passkeys()).filter(p => p.id !== c.id);
+          liste.push({ id: c.id, cle: b64(c.publicKey), compteur: c.counter, transports: c.transports || [], cree: now, appareil: String(corps.appareil || '').slice(0, 40) });
+          await store.setJSON('passkeys', liste.slice(-5)); // 5 appareils maximum
+          return S.json(200, { ok: true });
+        } catch (e) { return S.json(400, { erreur: 'Face ID n\'a pas pu être activé.' }); }
+      }
+      /* --- 4. Se connecter avec Face ID --- */
+      case 'faceid-defi': {
+        if (await S.bloque(store, cle, now)) return S.json(429, { erreur: 'Trop d\'essais. Réessayez dans 15 minutes.' });
+        const options = await generateAuthenticationOptions({ rpID, userVerification: 'required', allowCredentials: [] });
+        const id = crypto.randomBytes(16).toString('base64url');
+        await store.setJSON('defi-' + id, { defi: options.challenge, exp: now + DEFI_MINUTES * 60e3 });
+        return S.json(200, { id, options });
+      }
+      case 'faceid-verifier': {
+        if (await S.bloque(store, cle, now)) return S.json(429, { erreur: 'Trop d\'essais. Réessayez dans 15 minutes.' });
+        const id = String(corps.id || '').replace(/[^\w-]/g, '').slice(0, 40);
+        const d = id && await store.get('defi-' + id, { type: 'json' });
+        if (id) await store.delete('defi-' + id);
+        if (!d || d.exp < now) return echec('Trop lent, réessayez.');
+        const liste = await passkeys();
+        const p = liste.find(x => corps.reponse && x.id === corps.reponse.id);
+        if (!p) return echec('Ce téléphone n\'est pas reconnu. Recevez un code par e-mail.');
+        try {
+          const v = await verifyAuthenticationResponse({
+            response: corps.reponse, expectedChallenge: d.defi, expectedOrigin: origine, expectedRPID: rpID, requireUserVerification: true,
+            credential: { id: p.id, publicKey: u8(p.cle), counter: p.compteur, transports: p.transports }
+          });
+          if (!v.verified) throw new Error('refusé');
+          p.compteur = v.authenticationInfo.newCounter; p.utilise = now;
+          await store.setJSON('passkeys', liste);
+          await S.effacerEchecs(store, cle);
+          return ouvrirSession();
+        } catch (e) { return echec('Face ID refusé.'); }
       }
       default: return S.json(400, { erreur: 'Action inconnue.' });
     }
