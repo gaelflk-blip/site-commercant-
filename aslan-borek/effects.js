@@ -7,11 +7,6 @@
   gsap.registerPlugin(ScrollTrigger);
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* Barre dorée qui montre où on en est dans la page */
-  gsap.to('.progress', {
-    scaleX: 1, ease: 'none',
-    scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 }
-  });
 
   /* Grand texte : deux lignes qui glissent en sens inverse au défilement */
   gsap.utils.toArray('.bigtype-row').forEach(function (row) {
@@ -41,24 +36,16 @@
 
   if (!fine) return; // la suite est réservée à la souris
 
-  document.documentElement.classList.add('has-cursor');
-  var cursor = document.querySelector('.cursor'), label = document.querySelector('.cursor-label');
-  var cx = gsap.quickTo(cursor, 'x', { duration: 0.25, ease: 'power3' }), cy = gsap.quickTo(cursor, 'y', { duration: 0.25, ease: 'power3' });
-  var lx = gsap.quickTo(label, 'x', { duration: 0.35, ease: 'power3' }), ly = gsap.quickTo(label, 'y', { duration: 0.35, ease: 'power3' });
+  // (curseur personnalisé retiré : gênant pour les personnes malvoyantes, décor en trop)
 
   /* Aperçu photo qui suit la souris sur certains plats de la carte */
   var preview = document.querySelector('.preview'), pimg = preview.querySelector('img'), pvid = preview.querySelector('video');
   var px = gsap.quickTo(preview, 'x', { duration: 0.5, ease: 'power3' }), py = gsap.quickTo(preview, 'y', { duration: 0.5, ease: 'power3' });
 
   addEventListener('pointermove', function (e) {
-    cx(e.clientX); cy(e.clientY); lx(e.clientX); ly(e.clientY); px(e.clientX + (e.clientX > innerWidth - 380 ? -200 : 200)); py(e.clientY - 30);
+    px(e.clientX + (e.clientX > innerWidth - 380 ? -200 : 200)); py(e.clientY - 30);
   }, { passive: true });
 
-  /* Le curseur grossit sur les liens et affiche « Voir » sur les photos */
-  document.querySelectorAll('a, button').forEach(function (el) {
-    el.addEventListener('pointerenter', function () { gsap.to(cursor, { scale: 2.2, duration: 0.25 }); });
-    el.addEventListener('pointerleave', function () { gsap.to(cursor, { scale: 1, duration: 0.25 }); });
-  });
   document.querySelectorAll('.dish[data-img]').forEach(function (d) { var pre = new Image(); pre.src = d.dataset.img; });
   document.querySelectorAll('.dish[data-img]').forEach(function (d) {
     d.addEventListener('pointerenter', function () {
@@ -70,6 +57,8 @@
     });
     d.addEventListener('pointerleave', function () { gsap.to(preview, { autoAlpha: 0, scale: 0.6, rotate: 0, duration: 0.25 }); });
   });
+  // l'aperçu disparaît dès qu'on fait défiler (sinon il peut rester affiché en descendant au clavier)
+  addEventListener('scroll', function () { gsap.to(preview, { autoAlpha: 0, scale: 0.6, rotate: 0, duration: 0.2, overwrite: 'auto' }); }, { passive: true });
 
   /* Boutons aimantés : ils suivent un peu la souris */
   document.querySelectorAll('.btn, .call').forEach(function (b) {

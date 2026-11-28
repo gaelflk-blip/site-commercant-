@@ -49,7 +49,7 @@
       .from('.affiche .star', { scale: 0, rotate: -120, duration: 0.7, stagger: 0.07, ease: 'back.out(2.2)' }, 0.9)
       .from('.affiche-lion', { scale: 0, rotate: -40, duration: 0.7, ease: 'back.out(2.2)' }, 1.05)
       .from('.affiche-badge', { scale: 0, rotate: -180, duration: 0.8, ease: 'back.out(1.6)' }, 1.15)
-      .from(['.affiche-tag', '.affiche-cta .btn'], { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.08 }, 1.0);
+      .from(['.affiche-tag', '.affiche-cta .btn'], { y: 16, duration: 0.6, stagger: 0.08 }, 0.3); // depuis un état visible
 
     /* Les étoiles flottent ; quand on quitte l'affiche, les deux mots s'écartent */
     var amb = gsap.timeline({ delay: 1.8 });

@@ -23,6 +23,8 @@ Mets-le à jour quand une décision change.
 
 **Aslan Börek, infos reçues d'Arnaud** : exploitant Arnaud Charpentier, indépendant en personne physique, BCE BE 0703.878.619 (dans les mentions légales) ; marchés : Place des Chasseurs Ardennais, Place Dumon, Place Flagey, Place du Luxembourg, Place du Châtelain (dans `contenu.json`, **jours et horaires encore inconnus**) ; nouvelle photo (Type H dans une salle, table dressée « Bon appétit », camion un peu flou) recadrée en `img/traiteur-table.webp` dans la partie Traiteur, à la place de `comptoir-evenement.webp` (choix de Gaël).
 
+**Aslan, critique Impeccable (v27, choix de Gaël « plus sobre »)** : bloc « Où est le camion » avec bouton Instagram « Voir où on est cette semaine » + Appeler, barre mobile à 2 boutons ; 3 étoiles, badge fixe, plus de petits titres « ★ », de numéros dans la carte, de barre de progression ni de curseur perso ; faïence bleue en filigrane sur `#camion` et `.events` ; page `traiteur/` au même style (affiche rouge arrondie, cartes, section faïence) avec confirmation « Votre message est prêt » + « Copier le message ».
+
 Infos encore manquantes : voir les champs `[entre crochets]` surlignés en jaune dans les `mentions-legales.html`, et les commentaires `À COMPLÉTER` dans le code.
 
 ## Méthode de design (ce qui marche)

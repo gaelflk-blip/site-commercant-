@@ -56,6 +56,7 @@
     });
     Object.keys(existants).forEach(function (n) { existants[n].remove(); delete existants[n]; }); // retirées ou indisponibles
     var mot = NOMBRES[total] || String(total);
+    if (total) document.querySelectorAll('[data-compte-nb]').forEach(function (n) { n.textContent = String(total); });
     document.querySelectorAll('[data-compte]').forEach(function (cpt, i) {
       if (!total) return;
       var h = cpt.closest('h2');

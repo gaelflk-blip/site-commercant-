@@ -60,7 +60,7 @@
  }
 }
 </script>
-<link rel="stylesheet" href="../fonts/fonts.css?v=24">
+<link rel="stylesheet" href="../fonts/fonts.css?v=27">
 <link rel="preload" href="../fonts/bricolagegrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 document.documentElement.classList.add('js');
@@ -90,12 +90,12 @@ a{color:inherit}
 .call{background:var(--red);color:var(--white);text-decoration:none;font-weight:600;padding:10px 18px;border-radius:999px;white-space:nowrap}
 @media (max-width:760px){.top nav{display:none}}
 
-.hero{color:var(--white);padding:clamp(56px,9vw,110px) 0}
+.hero{color:var(--white);padding:clamp(48px,8vw,96px) 0;margin:12px;border-radius:28px;background-color:var(--red)!important}
+@media (max-width:560px){.hero{margin:8px;border-radius:20px}}
 .hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,5vw,64px);align-items:center}
-.eyebrow{color:var(--gold);font-weight:600}
-h1{font-family:var(--display);font-weight:800;color:var(--gold);font-size:clamp(2.6rem,7vw,5.2rem);line-height:.92;letter-spacing:-.03em;margin-top:10px}
+h1{font-family:var(--display);font-weight:800;color:var(--flour);font-size:clamp(2.6rem,7vw,5.2rem);line-height:.92;letter-spacing:-.03em;margin-top:10px}
 .hero p.lead{margin-top:22px;max-width:44ch;font-size:1.2rem;color:var(--flour)}
-.hero img{border-radius:4px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.hero img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%}
 .btn{display:inline-block;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s,background-color .2s}
 .btn:hover{transform:translateY(-2px)}
 .btn-gold{background:var(--gold);color:var(--tile-deep)}
@@ -110,24 +110,25 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4.6vw,3.1rem)
 
 /* Les trois temps d'une réservation : vraie séquence */
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px;counter-reset:n;list-style:none;padding:0}
-.how li{border-top:4px solid var(--tile);padding-top:18px}
+.how li{background:var(--flour);border-radius:16px;padding:24px}
 .how li::before{counter-increment:n;content:counter(n);font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--red)}
 .how b{display:block;font-family:var(--display);font-size:1.3rem;margin-top:8px}
 .how p{color:var(--muted);margin-top:6px}
 @media (max-width:760px){.how{grid-template-columns:1fr}}
 
-.included{background:var(--flour)}
+.included{color:var(--flour)}
+.included h2{color:var(--gold)}
 .included .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,64px);align-items:center}
 .included ul{list-style:none;padding:0;margin-top:24px}
-.included li{padding:12px 0 12px 30px;border-bottom:1px dashed #C9C2B5;position:relative}
-.included li::before{content:"";position:absolute;left:4px;top:21px;width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
-.included img{border-radius:4px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.included li{padding:12px 0 12px 30px;border-bottom:1px dashed rgba(244,241,236,.35);position:relative}
+.included li::before{content:"";position:absolute;left:4px;top:21px;width:10px;height:10px;background:var(--gold);transform:rotate(45deg)}
+.included img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%}
 @media (max-width:860px){.included .wrap{grid-template-columns:1fr}}
 
 /* Formulaire */
 .form-wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(32px,5vw,72px);align-items:start}
 @media (max-width:860px){.form-wrap{grid-template-columns:1fr}}
-form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;background:var(--flour);padding:clamp(20px,4vw,36px);border-radius:8px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;background:var(--flour);padding:clamp(20px,4vw,36px);border-radius:16px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field.full{grid-column:1/-1}
 label,legend{font-weight:600;font-size:.98rem}
@@ -140,31 +141,38 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
 textarea{min-height:110px;resize:vertical}
 fieldset{border:0;padding:0;grid-column:1/-1}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.chips label{font-weight:600;display:flex;align-items:center;gap:8px;background:var(--white);border:2px solid #D8D2C6;border-radius:999px;padding:8px 14px;cursor:pointer}
-.chips input{width:auto;accent-color:var(--red)}
+.chips label{font-weight:600;display:flex;align-items:center;gap:10px;min-height:48px;background:var(--white);border:2px solid #D8D2C6;border-radius:999px;padding:8px 16px;cursor:pointer}
+.chips input{width:22px;height:22px;margin:0;accent-color:var(--red)}
 .chips label:has(input:checked){border-color:var(--red);background:#FBE9EC}
 .send{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .note{grid-column:1/-1;font-size:.9rem;color:var(--muted)}
 .error{grid-column:1/-1;color:var(--red);font-weight:600;min-height:1.4em}
 @media (max-width:560px){form{grid-template-columns:1fr}}
-.contact-direct{margin-top:28px;padding:20px;border-left:4px solid var(--red);background:var(--flour)}
+.envoye{grid-column:1/-1;background:var(--white);border:2px solid var(--tile);border-radius:16px;padding:18px 20px}
+.envoye[hidden]{display:none}
+.envoye b{font-family:var(--display);font-size:1.15rem}
+.envoye p{margin-top:6px;color:var(--muted)}
+.envoye .btn{margin-top:12px;padding:12px 20px}
+.btn-tile{background:var(--tile);color:var(--flour)}
+.contact-direct{margin-top:28px;padding:22px;border:2px solid var(--red);border-radius:16px;background:var(--flour);line-height:2.2}
+.contact-direct a{display:inline-block}
 .contact-direct a{font-weight:600}
 
 footer{background:var(--tile-deep);color:var(--flour);padding:40px 0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
-footer a{color:var(--gold)}
+footer a{color:var(--gold);display:inline-block;padding-block:12px}
 
 .split-line{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.anim .reveal{visibility:hidden}
+.anim main section:not(.hero) .reveal{visibility:hidden} /* le haut de page reste visible en attendant le JavaScript */
 </style>
-<link rel="stylesheet" href="../vendor/lenis.css?v=24">
+<link rel="stylesheet" href="../vendor/lenis.css?v=27">
 <style>@view-transition{navigation:auto}html.lenis{scroll-behavior:auto}</style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a href="../"><img src="../img/logo.webp?v=24" alt="Aslan Börek, retour à l'accueil" width="260" height="120" style="height:44px;width:auto"></a>
+    <a href="../"><img src="../img/logo.webp?v=27" alt="Aslan Börek, retour à l'accueil" width="260" height="120" style="height:44px;width:auto"></a>
     <nav aria-label="Navigation">
       <a href="../#carte">La carte</a>
       <a href="#comment">Comment ça marche</a>
@@ -178,12 +186,11 @@ footer a{color:var(--gold)}
   <section class="hero tiles">
     <div class="wrap">
       <div>
-        <p class="eyebrow reveal">Aslan Börek traiteur</p>
         <h1 class="reveal">Le camion à votre événement</h1>
         <p class="lead reveal">Mariage, anniversaire, communion, fête d'entreprise ou séminaire : on gare le camion chez vous et on prépare les börek en direct, sous les yeux de vos invités.</p>
         <a class="btn btn-gold reveal" href="#demande">Demander un devis</a>
       </div>
-      <img class="reveal" src="../img/comptoir-evenement.jpg" alt="Le camion Aslan Börek installé dans une salle, avec une grande table dressée pour un repas d'entreprise" width="1400" height="1050">
+      <img class="reveal" src="../img/traiteur-table.webp?v=27" alt="Le camion Citroën Type H blanc installé dans une salle, devant une table dressée « Bon appétit »" width="1000" height="750">
     </div>
   </section>
 
@@ -199,9 +206,9 @@ footer a{color:var(--gold)}
     </div>
   </section>
 
-  <section class="included">
+  <section class="included tiles">
     <div class="wrap">
-      <img class="reveal" src="../img/camion-marche.jpg" alt="Le camion Aslan Börek ouvert, avec ses tables et chaises pliantes" width="1050" height="1400" loading="lazy" style="aspect-ratio:3/4;max-height:620px">
+      <img class="reveal" src="../img/camion-marche.webp?v=27" alt="Le camion Aslan Börek ouvert, avec ses tables et chaises pliantes" width="700" height="933" loading="lazy" style="aspect-ratio:3/4;max-height:620px">
       <div>
         <h2 class="reveal">Ce qu'on apporte</h2>
         <ul>
@@ -286,6 +293,11 @@ footer a{color:var(--gold)}
           <button class="btn btn-red" type="submit" data-via="email">Envoyer par e-mail</button>
           <button class="btn btn-line" type="submit" data-via="whatsapp">Envoyer par WhatsApp</button>
         </div>
+        <div class="envoye" id="envoye" role="status" hidden>
+          <b>Votre message est prêt.</b>
+          <p id="envoye-texte">Votre application d'e-mail s'est ouverte avec le message : il ne reste qu'à l'envoyer. Rien ne s'est ouvert&nbsp;? Copiez le message et envoyez-le à <a href="mailto:aslan.borek.bxl@gmail.com">aslan.borek.bxl@gmail.com</a>.</p>
+          <button class="btn btn-tile" type="button" id="copier">Copier le message</button>
+        </div>
         <p class="note">Vos informations servent uniquement à préparer votre devis. Voir notre <a href="../confidentialite.html">politique de vie privée</a>.</p>
       </form>
     </div>
@@ -304,6 +316,12 @@ footer a{color:var(--gold)}
 (function(){
   var form=document.getElementById('devis'), err=document.getElementById('erreur'), via='email';
   var d=document.getElementById('date');
+  var envoye=document.getElementById('envoye'), envoyeTexte=document.getElementById('envoye-texte'), copier=document.getElementById('copier'), dernier='';
+  copier.addEventListener('click',function(){
+    function ok(){copier.textContent='Message copié ✓'}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(dernier).then(ok,function(){})}
+    else{var t=document.createElement('textarea');t.value=dernier;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+  });
   var today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset()); d.min=today.toISOString().slice(0,10);
   form.querySelectorAll('button[data-via]').forEach(function(b){b.addEventListener('click',function(){via=b.dataset.via})});
 
@@ -353,15 +371,20 @@ footer a{color:var(--gold)}
       +'\n• Camion : '+form.querySelector('input[name=place]:checked').value+'\n• Garnitures : '+menus
       +(v('message')?'\n\nMessage :\n'+v('message'):'')
       +'\n\n'+v('nom')+'\n'+v('tel');
+    dernier=txt; copier.textContent='Copier le message';
+    envoyeTexte.innerHTML=via==='whatsapp'
+      ?'WhatsApp s\'est ouvert avec le message : il ne reste qu\'à l\'envoyer. Rien ne s\'est ouvert&nbsp;? Copiez le message et envoyez-le à Arnaud au <a href="tel:+33767444974">+33 7 67 44 49 74</a>.'
+      :'Votre application d\'e-mail s\'est ouverte avec le message : il ne reste qu\'à l\'envoyer. Rien ne s\'est ouvert&nbsp;? Copiez le message et envoyez-le à <a href="mailto:aslan.borek.bxl@gmail.com">aslan.borek.bxl@gmail.com</a>.';
+    envoye.hidden=false;
     if(via==='whatsapp'){ location.href='https://wa.me/33767444974?text='+encodeURIComponent(txt); }
     else { location.href='mailto:aslan.borek.bxl@gmail.com?subject='+encodeURIComponent('Demande de devis traiteur : '+v('type')+', '+date)+'&body='+encodeURIComponent(txt); }
   });
 })();
 </script>
-<script src="../vendor/gsap.min.js?v=24" defer></script>
-<script src="../vendor/ScrollTrigger.min.js?v=24" defer></script>
-<script src="../vendor/SplitText.min.js?v=24" defer></script>
-<script src="../vendor/lenis.min.js?v=24" defer></script>
+<script src="../vendor/gsap.min.js?v=27" defer></script>
+<script src="../vendor/ScrollTrigger.min.js?v=27" defer></script>
+<script src="../vendor/SplitText.min.js?v=27" defer></script>
+<script src="../vendor/lenis.min.js?v=27" defer></script>
 <script defer>
 addEventListener('DOMContentLoaded',function(){
   var root=document.documentElement;
@@ -372,11 +395,9 @@ addEventListener('DOMContentLoaded',function(){
   document.fonts.ready.then(function(){
     var h=new SplitText('h1',{type:'words,chars',mask:'chars'});
     gsap.set('.reveal',{visibility:'visible'});
-    gsap.timeline({defaults:{ease:'power4.out'}})
-      .from('.hero .eyebrow',{y:16,autoAlpha:0,duration:.6})
+    gsap.timeline({defaults:{ease:'power4.out'},onComplete:function(){h.revert()}})
       .from(h.chars,{yPercent:110,duration:.8,stagger:.025},.1)
-      .from('.hero .lead, .hero .btn',{y:20,autoAlpha:0,duration:.7,stagger:.1},.6)
-      .fromTo('.hero img',{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:1.2,ease:'expo.inOut'},0);
+      .from('.hero .lead, .hero .btn',{y:16,duration:.7,stagger:.1},.2);
     gsap.utils.toArray('h2.reveal').forEach(function(t){var s=new SplitText(t,{type:'lines',mask:'lines',linesClass:'split-line'});
       gsap.from(s.lines,{yPercent:105,duration:1,stagger:.1,scrollTrigger:{trigger:t,start:'top 85%'}})});
     gsap.set('main section:not(.hero) .reveal:not(h2)',{opacity:0}); // opacité seule : les champs restent accessibles au clavier
