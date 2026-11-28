@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121D38">
+<title>Mon Aslan Börek · Admin</title>
+<link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css?v=21">
+<style>
+/* Admin d'Aslan Börek : modifier la carte, l'annonce et les liens depuis le téléphone.
+   Inspiré des meilleurs éditeurs mobiles : on touche une ligne pour la modifier (Shopify),
+   aperçu en direct (Squarespace, Webflow), rien n'est perdu (brouillon gardé), on vérifie avant de publier. */
+:root{/* couleurs d'Aslan Börek : bleu des carreaux, rouge du logo, doré, farine */
+  --black:#121D38;--ink:#1C2C52;--red:#C8102E;--red-deep:#A90C26;--paper:#F4F1EC;--white:#fff;--muted:#58627A;--line:#E2DCD2;--pink:#D4AC52;--green:#1E7B45;
+  --body:"Figtree",system-ui,sans-serif;--display:"Bricolage Grotesque",system-ui,sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:17px;line-height:1.45;padding-bottom:calc(150px + var(--safe-b))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* barre du haut */
+.top{position:sticky;top:0;z-index:20;background:var(--black);color:var(--white);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:12px}
+.top img{height:34px;width:auto}
+.top .who{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.status{margin-left:auto;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:#2a2a2a;white-space:nowrap}
+.status.ok{background:#173d27;color:#9be3b8}
+.status.todo{background:var(--pink);color:var(--black)}
+.logout{border:0;background:#2a2a2a;color:var(--white);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;min-height:36px}
+.top a.site{color:var(--white);font-size:13px;opacity:.8}
+
+main{max-width:640px;margin:0 auto;padding:16px}
+.panel>h1{font-family:var(--display);font-weight:800;letter-spacing:-.03em;font-size:34px;line-height:1;margin:8px 0 6px}
+.panel>.intro{color:var(--muted);margin-bottom:18px}
+
+/* choix de la saison */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--white);border:2px solid var(--black);border-radius:16px;padding:4px;gap:4px;margin-bottom:8px}
+.seg button{border:0;background:transparent;border-radius:12px;padding:12px 8px;font-weight:800;min-height:52px}
+.seg button[aria-pressed="true"]{background:var(--black);color:var(--white)}
+.hint{font-size:14px;color:var(--muted);margin-bottom:20px}
+
+/* sections de la carte */
+.card{background:var(--white);border-radius:18px;margin-bottom:16px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.card-h{display:flex;align-items:baseline;gap:10px;padding:16px 16px 8px}
+.card-h h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:24px;text-transform:uppercase;line-height:1}
+.card-h .tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--paper);color:var(--muted)}
+.card.off{opacity:.55}
+.card.off .card-h .tag{background:#eee}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:14px 16px;border-top:1px solid var(--line);min-height:56px}
+.row:active{background:var(--paper)}
+.row .n{flex:1;min-width:0}
+.row .n b{display:block;font-weight:700}
+.row .n small{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .p{font-family:var(--mono);font-weight:700;background:var(--paper);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.row.masque .n b{text-decoration:line-through;color:var(--muted)}
+.row .chev{color:var(--muted);font-size:20px}
+.row.changed .p{background:var(--pink)}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-top:1px dashed var(--line);background:none;padding:14px;color:var(--red);font-weight:800;min-height:52px}
+
+/* annonce */
+.field{display:block;margin-bottom:16px}
+.field>span{display:block;font-weight:700;margin-bottom:6px}
+.field input,.field textarea{width:100%;border:2px solid var(--line);background:var(--white);border-radius:12px;padding:12px 14px;font-size:17px;min-height:50px}
+.field input:focus,.field textarea:focus{border-color:var(--black);outline:none}
+.field textarea{min-height:90px;resize:vertical}
+.field .count{display:block;text-align:right;font-size:13px;color:var(--muted);margin-top:4px}
+.field .err{color:var(--red);font-size:14px;font-weight:700;margin-top:6px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--white);border-radius:16px;padding:14px 16px;margin-bottom:16px;min-height:60px}
+.switch b{font-weight:700}
+.switch small{display:block;color:var(--muted);font-size:14px}
+.toggle{appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:999px;background:#ccc;position:relative;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--white);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.toggle:checked{background:var(--green)}
+.toggle:checked::after{transform:translateX(22px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 20px}
+.chips button{border:2px solid var(--black);background:var(--white);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px}
+.mini{background:var(--red);border-radius:16px;padding:22px 16px;text-align:center}
+.mini p{display:inline-block;background:var(--pink);color:var(--black);font-weight:700;border-radius:999px;padding:8px 18px;font-size:15px}
+.mini .vide{background:none;color:rgba(255,255,255,.75);font-weight:400}
+
+/* listes simples (Instagram, marchés) */
+.item-edit{background:var(--white);border-radius:16px;padding:14px 16px;margin-bottom:12px;position:relative}
+.item-edit .del{position:absolute;top:10px;right:10px;border:0;background:var(--paper);border-radius:999px;width:40px;height:40px;font-size:18px}
+.item-edit .field:last-child{margin-bottom:0}
+.btn-line{display:flex;align-items:center;justify-content:center;width:100%;border:2px dashed var(--black);background:transparent;border-radius:16px;padding:14px;font-weight:800;min-height:52px;margin-bottom:24px}
+h3.sub{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:24px;margin:8px 0 6px}
+
+/* aperçu */
+.phone{margin:0 auto;width:min(100%,390px);height:min(72vh,760px);border:10px solid var(--black);border-radius:36px;overflow:hidden;background:var(--black)}
+.phone iframe{width:100%;height:100%;border:0;background:var(--white)}
+.prev-jump{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.prev-jump button{border:2px solid var(--black);background:var(--white);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
+
+/* barre Publier + onglets */
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--white);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.pub{display:flex;gap:10px;padding:10px 16px;max-width:640px;margin:0 auto}
+.pub button{flex:1;border-radius:14px;min-height:52px;font-weight:800;border:2px solid var(--black)}
+.pub .go{background:var(--red);border-color:var(--red);color:var(--white);flex:2}
+.pub .undo{background:var(--white)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:0 auto}
+.tabs button{border:0;background:none;padding:8px 4px 10px;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+.tabs button span{font-size:22px;line-height:1}
+.tabs button[aria-selected="true"]{color:var(--red)}
+
+/* fenêtres (modifier une garniture, vérifier avant de publier) */
+dialog{border:0;padding:0;width:100%;max-width:640px;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--paper);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.sheet{padding:18px 16px calc(18px + var(--safe-b))}
+.sheet h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:28px;line-height:1.05;margin-bottom:14px;padding-right:48px}
+.sheet .x{position:absolute;top:14px;right:14px;border:0;background:var(--white);border-radius:999px;width:44px;height:44px;font-size:20px}
+.price{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:stretch}
+.price button{border:2px solid var(--black);background:var(--white);border-radius:12px;font-size:24px;font-weight:800}
+.price input{text-align:center;font-family:var(--mono);font-weight:700;font-size:22px!important}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.actions button{flex:1;min-width:120px;border:2px solid var(--black);background:var(--white);border-radius:14px;min-height:50px;font-weight:700}
+.actions .ok{background:var(--black);color:var(--white)}
+.actions .danger{border-color:var(--red);color:var(--red)}
+.diff{list-style:none;padding:0;margin:0 0 16px;background:var(--white);border-radius:16px}
+.diff li{padding:12px 16px;border-top:1px solid var(--line)}
+.diff li:first-child{border-top:0}
+.diff li b{font-weight:700}
+.diff .old{color:var(--muted);text-decoration:line-through}
+.note{font-size:14px;color:var(--muted);margin-bottom:14px}
+
+/* message en bas */
+.toast{position:fixed;left:16px;right:16px;bottom:calc(140px + var(--safe-b));z-index:40;max-width:520px;margin:0 auto;background:var(--black);color:var(--white);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.toast.err{background:var(--red)}
+
+/* connexion */
+.login{max-width:420px;margin:12vh auto 0;padding:24px 16px;text-align:center}
+.login img{width:160px;height:auto;margin-bottom:24px}
+.login form{text-align:left}
+.login .err{color:var(--red);font-weight:700;min-height:1.4em}
+.login .btn{width:100%;border:0;background:var(--red);color:var(--white);border-radius:14px;min-height:52px;font-weight:800}
+.login .btn.big{min-height:64px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
+.login .lien{border:0;background:none;color:var(--ink);text-decoration:underline;font-weight:600;padding:12px 6px;min-height:44px}
+.login .liens{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.login #l-faceid{text-align:center}
+.login .aide{color:var(--muted);font-size:15px;margin-top:12px}
+.code-input{text-align:center;letter-spacing:.4em;font-family:var(--mono);font-size:24px!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img src="../img/logo.webp?v=21" alt="Aslan Börek" width="256" height="118">
+  <span class="who">Admin</span>
+  <span class="status" id="status" role="status" aria-live="polite">Chargement…</span>
+  <button type="button" class="logout" id="logout" hidden>Quitter</button>
+</header>
+
+<div class="login" id="login" hidden>
+  <img src="../img/lion-sticker.webp?v=21" alt="Aslan Börek" width="502" height="479">
+  <p class="err" id="login-err" role="alert"></p>
+
+  <!-- Face ID : un geste -->
+  <div id="l-faceid" hidden>
+    <button class="btn big" type="button" id="b-faceid"><span aria-hidden="true">🙂</span> Se connecter avec Face ID</button>
+    <button class="lien" type="button" id="b-vers-email">Recevoir plutôt un code par e-mail</button>
+  </div>
+
+  <!-- 1. e-mail -->
+  <form id="l-email" hidden>
+    <label class="field"><span>Votre adresse e-mail</span><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
+    <button class="btn" type="submit">Recevoir mon code</button>
+    <p class="aide">Pas de mot de passe à retenir : on vous envoie un code à 6 chiffres. Ensuite, vous restez connecté 30 jours sur ce téléphone.</p>
+  </form>
+
+  <!-- 2. code reçu -->
+  <form id="l-code" hidden>
+    <p class="aide" id="code-pour"></p>
+    <label class="field"><span>Code reçu par e-mail</span><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required class="code-input"></label>
+    <button class="btn" type="submit">Entrer</button>
+    <div class="liens"><button class="lien" type="button" id="b-renvoyer">Renvoyer un code</button><button class="lien" type="button" id="b-autre">Changer d'adresse</button></div>
+  </form>
+</div>
+
+
+<!-- Proposer Face ID après la première connexion -->
+<dialog id="propose" aria-labelledby="propose-title">
+  <div class="sheet">
+    <h2 id="propose-title">La prochaine fois, Face&nbsp;ID&nbsp;?</h2>
+    <p class="note" style="font-size:16px">Plus besoin de code : vous entrerez avec votre visage ou votre empreinte, en une seconde. C'est aussi plus sûr.</p>
+    <div class="actions">
+      <button type="button" data-close id="b-plus-tard">Plus tard</button>
+      <button type="button" class="ok" id="b-activer" autofocus>Activer Face ID</button>
+    </div>
+  </div>
+</dialog>
+
+<main id="app" hidden>
+  <!-- CARTE -->
+  <section class="panel" id="p-carte" aria-labelledby="t-carte">
+    <h1>La carte</h1>
+    <p class="intro">Touchez une garniture pour changer son nom ou ce qu'il y a dedans.</p>
+    <div class="seg" role="group" aria-label="Carte affichée sur le site">
+      <button type="button" data-saison="hiver">❄ Carte d'hiver</button>
+      <button type="button" data-saison="normale">☀ Carte normale</button>
+    </div>
+    <p class="hint" id="saison-hint"></p>
+    <div id="sections"></div>
+  </section>
+
+  <!-- ANNONCE -->
+  <section class="panel" id="p-annonce" aria-labelledby="t-annonce" hidden>
+    <h1>Annonce</h1>
+    <p class="intro">Un petit message doré, tout en haut du site, sur l'affiche rouge.</p>
+    <label class="switch"><span><b>Afficher l'annonce</b><small>Pensez à l'éteindre quand ce n'est plus vrai.</small></span><input class="toggle" type="checkbox" id="an-on"></label>
+    <label class="field"><span>Message</span><textarea id="an-txt" maxlength="90" aria-describedby="an-count" placeholder="Ex. : Fermé ce week-end, on revient mardi !"></textarea><small class="count" id="an-count">0 / 90</small></label>
+    <div class="chips" aria-label="Idées de messages">
+      <button type="button">Fermé aujourd'hui, à demain !</button>
+      <button type="button">Fermé ce week-end, on revient mardi !</button>
+      <button type="button">Nouvelle garniture à goûter au camion !</button>
+    </div>
+    <p class="field"><span>Ce que verront les visiteurs</span></p>
+    <div class="mini" aria-hidden="true"><p id="an-prev"></p></div>
+  </section>
+
+  <!-- LIENS -->
+  <section class="panel" id="p-liens" aria-labelledby="t-liens" hidden>
+    <h1>Instagram et marchés</h1>
+    <p class="intro">Les marchés s'affichent dans « Où est le camion ? », les publications en bas du site.</p>
+    <h3 class="sub">Publications Instagram</h3>
+    <p class="note">Dans Instagram, sur la publication : « … » puis « Copier le lien ». 3 conseillées. Les visiteurs devront accepter les cookies d'Instagram pour les voir.</p>
+    <div id="insta"></div>
+    <button class="btn-line" type="button" id="add-insta">+ Ajouter une publication</button>
+    <h3 class="sub">Marchés</h3>
+    <p class="note">Laissez vide pour ne pas donner d'emplacement.</p>
+    <div id="marches"></div>
+    <button class="btn-line" type="button" id="add-marche">+ Ajouter un marché</button>
+  </section>
+
+  <!-- APERÇU -->
+  <section class="panel" id="p-apercu" aria-labelledby="t-apercu" hidden>
+    <h1>Aperçu</h1>
+    <p class="intro">Le site avec vos modifications, avant de publier.</p>
+    <div class="prev-jump"><button type="button" data-go="top">Haut</button><button type="button" data-go="carte">La carte</button><button type="button" data-go="camion">Où est le camion</button></div>
+    <div class="phone"><iframe id="preview" title="Aperçu du site avec vos modifications" src="about:blank"></iframe></div>
+  </section>
+</main>
+
+<div class="bottom" id="bottom" hidden>
+  <div class="pub" id="pub" hidden>
+    <button type="button" class="undo" id="undo">Tout annuler</button>
+    <button type="button" class="go" id="go">Publier</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections de l'admin">
+    <button type="button" role="tab" id="t-carte" aria-controls="p-carte" aria-selected="true"><span aria-hidden="true">☕</span>Carte</button>
+    <button type="button" role="tab" id="t-annonce" aria-controls="p-annonce" aria-selected="false"><span aria-hidden="true">📣</span>Annonce</button>
+    <button type="button" role="tab" id="t-liens" aria-controls="p-liens" aria-selected="false"><span aria-hidden="true">📍</span>Liens</button>
+    <button type="button" role="tab" id="t-apercu" aria-controls="p-apercu" aria-selected="false"><span aria-hidden="true">👀</span>Aperçu</button>
+  </nav>
+</div>
+
+<!-- Modifier une garniture -->
+<dialog id="edit" aria-labelledby="edit-title">
+  <form class="sheet" method="dialog" id="edit-form" novalidate>
+    <button class="x" type="button" data-close aria-label="Fermer">✕</button>
+    <h2 id="edit-title">Modifier</h2>
+    <label class="field"><span>Nom</span><input id="e-nom" autocomplete="off" required></label>
+    <div class="field" id="e-prix-w"><span id="e-prix-l">Prix</span>
+      <div class="price">
+        <button type="button" data-step="-0.1" aria-label="Baisser de 10 centimes">−</button>
+        <input id="e-prix" inputmode="decimal" autocomplete="off" aria-labelledby="e-prix-l" aria-describedby="e-prix-err">
+        <button type="button" data-step="0.1" aria-label="Monter de 10 centimes">+</button>
+      </div>
+      <p class="err" id="e-prix-err"></p>
+    </div>
+    <label class="field"><span>Ce qu'il y a dedans <small style="font-weight:400;color:var(--muted)">(facultatif)</small></span><input id="e-detail" autocomplete="off" placeholder="Ex. : Féta, oignons, persil, épices et beurre salé"></label>
+    <label class="switch" id="e-dispo-w"><span><b>Disponible</b><small>Éteignez si la garniture est en rupture : elle disparaît du site.</small></span><input class="toggle" type="checkbox" id="e-dispo"></label>
+    <label class="switch" id="e-hiver-w" hidden><span><b>Aussi avec la carte d'hiver</b></span><input class="toggle" type="checkbox" id="e-hiver"></label>
+    <div class="actions">
+      <button type="button" data-move="-1">↑ Monter</button>
+      <button type="button" data-move="1">↓ Descendre</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="danger" id="e-del">Supprimer</button>
+      <button type="submit" class="ok" id="e-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Vérifier avant de publier -->
+<dialog id="check" aria-labelledby="check-title">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Fermer">✕</button>
+    <h2 id="check-title">Vérifier avant de publier</h2>
+    <ul class="diff" id="diff"></ul>
+    <p class="note">C'est en ligne dès que vous appuyez.</p>
+    <div class="actions">
+      <button type="button" data-close>Revenir</button>
+      <button type="button" class="ok" id="publish">Publier maintenant</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/simplewebauthn-browser-13.3.0.min.js"></script>
+<script src="config.js?v=1"></script>
+<script src="admin.js?v=7"></script>
+</body>
+</html>

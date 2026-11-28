@@ -1,0 +1,11 @@
+# Hébergement Cloudflare Pages d'Aslan Börek (dossier racine du projet : aslan-borek/)
+name = "aslan-borek"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Base gratuite pour la carte publiée, les codes, les essais ratés et les Face ID (Storage & Databases > D1)
+[[d1_databases]]
+binding = "ADMIN_DB"
+database_name = "aslan-borek-admin"
+database_id = "À REMPLIR après la création de la base"

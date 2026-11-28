@@ -92,9 +92,9 @@
  ]
 }
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=20">
+<link rel="stylesheet" href="fonts/fonts.css?v=21">
 <link rel="preload" href="fonts/bricolagegrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/lenis.css?v=20">
+<link rel="stylesheet" href="vendor/lenis.css?v=21">
 <script>
 document.documentElement.classList.add('js');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -381,6 +381,8 @@ main{overflow-x:hidden;overflow-x:clip}
 .affiche .star.s4{bottom:26%;right:9%}
 .affiche .star.s5{top:48%;right:4%;width:clamp(10px,1.4vw,18px)}
 .affiche-bottom{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.annonce{flex:0 0 100%;margin:0}
+.annonce span{display:inline-block;background:var(--gold);color:var(--tile-deep);font-weight:700;border-radius:999px;padding:8px 18px;font-size:1rem;max-width:min(560px,100%)}
 .affiche-tag{max-width:36ch;font-size:clamp(1rem,1.4vw,1.2rem);color:var(--flour)}
 .affiche-cta{display:flex;flex-wrap:wrap;gap:12px}
 .anim .affiche-lion,.anim .affiche-badge,.anim .affiche .star,.anim .affiche-tag,.anim .affiche-cta{visibility:hidden}
@@ -477,7 +479,7 @@ footer a{display:inline-block;padding-block:4px}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img src="img/logo.webp?v=20" alt="Aslan Börek, spécialités turques" width="260" height="120" style="height:44px;width:auto"></a>
+    <a class="brand" href="#"><img src="img/logo.webp?v=21" alt="Aslan Börek, spécialités turques" width="260" height="120" style="height:44px;width:auto"></a>
     <nav aria-label="Navigation principale">
       <a href="#carte">La carte</a>
       <a href="#camion">Où est le camion</a>
@@ -490,7 +492,7 @@ footer a{display:inline-block;padding-block:4px}
 
 <main>
   <section class="affiche" aria-label="Aslan Börek, spécialités turques">
-    <img class="affiche-lion" src="img/lion-sticker.webp?v=20" alt="" width="502" height="479">
+    <img class="affiche-lion" src="img/lion-sticker.webp?v=21" alt="" width="502" height="479">
     <div class="affiche-badge" aria-hidden="true">
       <svg viewBox="0 0 200 200"><defs><path id="cercle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
         <circle cx="100" cy="100" r="98"/><text><textPath href="#cercle">PÂTE À PAIN FAITE MAISON ★ FAIT MAIN ★ </textPath></text>
@@ -501,6 +503,7 @@ footer a{display:inline-block;padding-block:4px}
       <h1 class="affiche-title"><span class="l1">Aslan</span><span class="l2">Börek</span></h1>
     </div>
     <div class="affiche-bottom">
+      <p class="annonce" id="annonce" role="status" hidden><span></span></p>
       <p class="affiche-tag">Pâte à pain étalée à la main, garnie et dorée sur la plaque, sous vos yeux. Sur les marchés et à vos événements.</p>
       <div class="affiche-cta"><a class="btn btn-cream" href="traiteur/">Réserver le camion</a><a class="btn btn-line" href="#camion">Où est le camion&nbsp;?</a></div>
     </div>
@@ -509,10 +512,10 @@ footer a{display:inline-block;padding-block:4px}
   <section class="hero scrub" style="padding:0">
     <div class="hero-photo">
       <picture>
-        <source media="(orientation: portrait)" srcset="img/hero-poster-m.jpg?v=20">
-        <img src="img/hero-poster.jpg?v=20" alt="Une main gantée dépose de la roquette fraîche sur un börek doré, servi sur une ardoise" width="1280" height="720" loading="lazy">
+        <source media="(orientation: portrait)" srcset="img/hero-poster-m.jpg?v=21">
+        <img src="img/hero-poster.jpg?v=21" alt="Une main gantée dépose de la roquette fraîche sur un börek doré, servi sur une ardoise" width="1280" height="720" loading="lazy">
       </picture>
-      <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true" data-src="video/hero.mp4?v=20" data-src-m="video/hero-m.mp4?v=20"></video>
+      <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true" data-src="video/hero.mp4?v=21" data-src-m="video/hero-m.mp4?v=21"></video>
       <div class="scrub-shade"></div>
       <p class="video-cap">En direct de la plaque.</p>
     </div>
@@ -527,17 +530,17 @@ footer a{display:inline-block;padding-block:4px}
       <p class="lead reveal">Chaque börek part d'un pâton de pâte à pain, étalé à la main sur la planche. On garnit avec des produits frais et locaux, puis on cuit sur la plaque avec une noisette de beurre salé.</p>
       <div class="steps">
         <div class="step reveal"><figure>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=20" data-src="video/etape-1.mp4?v=20" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=21" data-src="video/etape-1.mp4?v=21" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
           <figcaption>On étale.</figcaption></figure>
           <p>Fine comme une feuille, à la main sur la planche.</p>
         </div>
         <div class="step reveal"><figure>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=20" data-src="video/etape-2.mp4?v=20" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=21" data-src="video/etape-2.mp4?v=21" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
           <figcaption>On garnit.</figcaption></figure>
           <p>Féta, oignons, persil, épices et votre garniture.</p>
         </div>
         <div class="step reveal"><figure>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=20" data-src="video/etape-3.mp4?v=20" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=21" data-src="video/etape-3.mp4?v=21" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
           <figcaption>On dore.</figcaption></figure>
           <p>Sur la plaque, au beurre salé. Plié, servi chaud.</p>
         </div>
@@ -547,14 +550,14 @@ footer a{display:inline-block;padding-block:4px}
 
   <section id="carte" class="menu">
     <div class="wrap">
-      <img class="float-borek float-lion" src="img/lion-sticker.webp?v=20" alt="" width="502" height="479" loading="lazy">
+      <img class="float-borek float-lion" src="img/lion-sticker.webp?v=21" alt="" width="502" height="479" loading="lazy">
       <p class="lion-bubble" aria-hidden="true">Moi&nbsp;? Chèvre-miel, toujours.</p>
       <p class="kicker" aria-hidden="true">★ La carte</p>
-      <h2 class="reveal">Onze façons de craquer.</h2>
+      <h2 class="reveal"><span data-compte>Onze</span> façons de craquer.</h2>
       <p class="lead reveal">Végé ou viande, garni à la commande. Prix affichés au camion&nbsp;: ils varient selon le marché.</p>
       <div class="menu-grid">
-        <div>
-          <h3>Végétariens</h3>
+        <div data-liste="vege">
+          <h3>Végétariens</h3><!-- garnitures modifiables dans l'admin (contenu.json) -->
           <div class="dish reveal"><b>Fromage</b><span class="tag vege">Végé</span><small>Féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Pomme de terre</b><span class="tag vege">Végé</span><small>Pomme de terre, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Chèvre-miel</b><span class="tag vege">Végé</span><small>Chèvre, miel, thym et beurre salé</small></div>
@@ -562,10 +565,10 @@ footer a{display:inline-block;padding-block:4px}
           <div class="dish reveal"><b>Poireaux</b><span class="tag vege">Végé</span><small>Poireaux, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal" data-img="img/garniture-champignons.jpg"><b>Champignons</b><span class="tag vege">Végé</span><small>Champignons, féta, oignons, épices et beurre salé</small></div>
         </div>
-        <div>
+        <div data-liste="viande">
           <h3>Viandes</h3>
           <div class="dish reveal"><b>Bœuf</b><span class="tag viande">Viande</span><small>Bœuf, féta, oignons, persil, épices et beurre salé</small></div>
-          <div class="dish reveal" data-img="img/lahmacun-poster.jpg?v=20" data-video="video/lahmacun.mp4?v=20"><b>Lahmacun</b><span class="tag viande">Viande</span><small>Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé</small></div>
+          <div class="dish reveal" data-img="img/lahmacun-poster.jpg?v=21" data-video="video/lahmacun.mp4?v=21"><b>Lahmacun</b><span class="tag viande">Viande</span><small>Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Poulet</b><span class="tag viande">Viande</span><small>Poulet, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Poulet-courgette</b><span class="tag viande">Viande</span><small>Poulet, courgette, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Mix 3 ingrédients</b><small>Au choix dans la carte, avec oignons, persil, fromage, épices et beurre salé</small></div>
@@ -577,8 +580,8 @@ footer a{display:inline-block;padding-block:4px}
   </section>
 
   <section class="relief" aria-label="Garni à la minute">
-    <div class="relief-media" data-img="img/borek-roquette.jpg?v=20" data-depth="img/roquette-profondeur.jpg?v=20">
-      <img src="img/borek-roquette.jpg?v=20" alt="Une main gantée laisse tomber de la roquette fraîche sur un börek doré" width="1024" height="682" loading="lazy">
+    <div class="relief-media" data-img="img/borek-roquette.jpg?v=21" data-depth="img/roquette-profondeur.jpg?v=21">
+      <img src="img/borek-roquette.jpg?v=21" alt="Une main gantée laisse tomber de la roquette fraîche sur un börek doré" width="1024" height="682" loading="lazy">
       <div class="relief-shade"></div>
     </div>
     <div class="wrap relief-text">
@@ -590,9 +593,9 @@ footer a{display:inline-block;padding-block:4px}
   <section id="camion" class="tiles">
     <div class="wrap truck">
       <div class="truck-photos reveal">
-        <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=20" data-src="video/camion.mp4?v=20" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video>
-        <img src="img/camion-marche.webp?v=20" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
-        <img src="img/camion-profil.webp?v=20" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
+        <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=21" data-src="video/camion.mp4?v=21" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video>
+        <img src="img/camion-marche.webp?v=21" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
+        <img src="img/camion-profil.webp?v=21" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
       </div>
       <div>
         <p class="kicker" aria-hidden="true">★ Le camion</p>
@@ -625,8 +628,8 @@ footer a{display:inline-block;padding-block:4px}
         <p class="contact-links">Ou appelez directement <a href="tel:+33767444974">Arnaud</a> · <a href="tel:+33767587809">Damla</a> · <a href="mailto:aslan.borek.bxl@gmail.com?subject=Demande%20traiteur">par e-mail</a></p>
       </div>
       <div>
-      <img src="img/comptoir-evenement.webp?v=20" alt="Le camion installé dans une salle pour un repas d'entreprise, tables dressées au fond" loading="lazy" width="1000" height="750">
-        <img class="truck-cut" src="img/camion-detoure.webp?v=20" alt="" width="766" height="767" loading="lazy">
+      <img src="img/comptoir-evenement.webp?v=21" alt="Le camion installé dans une salle pour un repas d'entreprise, tables dressées au fond" loading="lazy" width="1000" height="750">
+        <img class="truck-cut" src="img/camion-detoure.webp?v=21" alt="" width="766" height="767" loading="lazy">
       </div>
     </div>
   </section>
@@ -661,14 +664,15 @@ footer a{display:inline-block;padding-block:4px}
 </footer>
 
 <a class="mobile-call" href="tel:+33767444974">Appeler Aslan Börek</a>
-<script src="vendor/gsap.min.js?v=20" defer></script>
-<script src="vendor/ScrollTrigger.min.js?v=20" defer></script>
-<script src="vendor/SplitText.min.js?v=20" defer></script>
-<script src="vendor/lenis.min.js?v=20" defer></script>
-<script src="animations.js?v=20" defer></script>
-<script src="hero-video.js?v=20" defer></script>
-<script src="effects.js?v=20" defer></script>
-<script src="consent.js?v=20" defer></script>
-<script src="depth3d.js?v=20" defer></script>
+<script src="vendor/gsap.min.js?v=21" defer></script>
+<script src="vendor/ScrollTrigger.min.js?v=21" defer></script>
+<script src="vendor/SplitText.min.js?v=21" defer></script>
+<script src="vendor/lenis.min.js?v=21" defer></script>
+<script src="contenu.js?v=22" defer></script>
+<script src="animations.js?v=22" defer></script>
+<script src="hero-video.js?v=21" defer></script>
+<script src="effects.js?v=21" defer></script>
+<script src="consent.js?v=21" defer></script>
+<script src="depth3d.js?v=21" defer></script>
 </body>
 </html>

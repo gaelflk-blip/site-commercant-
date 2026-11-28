@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 import * as S from './securite.mjs';
+import { verifierContenu } from './schema.mjs';
 
 const VERSIONS = 10;
 const b64 = (u8) => Buffer.from(u8).toString('base64url');
@@ -141,7 +142,7 @@ export function publier(deps) {
     const taille = +(req.headers.get('content-length') || 0);
     if (taille > 100000) return S.json(413, { erreur: 'Contenu trop gros.' });
     let propre;
-    try { const corps = await req.json(); propre = S.verifierContenu(corps.contenu); }
+    try { const corps = await req.json(); propre = verifierContenu(corps.contenu); }
     catch (e) { return S.json(400, { erreur: 'Contenu refusé : ' + e.message }); }
     try {
       const { store } = deps;

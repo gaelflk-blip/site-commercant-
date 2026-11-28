@@ -11,6 +11,7 @@ ADMIN_ORIGINE    = https://le-domaine-du-site.be   (l'adresse exacte du site, sa
 ADMIN_EMAILS     = ${email}            (plusieurs adresses : séparées par des virgules)
 SESSION_SECRET   = ${crypto.randomBytes(32).toString('base64url')}
 NOM_SITE         = Admin ${nom}
+NOM_COMMERCE     = ${nom}               (dans l'objet de l'e-mail : « Votre code ${nom} : 123456 »)
 EMAIL_API_KEY    = (clé du service d'e-mails Resend, gratuit jusqu'à 3 000 e-mails/mois)
 EMAIL_FROM       = ${nom} <admin@le-domaine-du-site.be>   (domaine vérifié dans Resend)
 

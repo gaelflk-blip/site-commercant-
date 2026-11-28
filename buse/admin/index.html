@@ -264,7 +264,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button class="x" type="button" data-close aria-label="Fermer">✕</button>
     <h2 id="edit-title">Modifier</h2>
     <label class="field"><span>Nom</span><input id="e-nom" autocomplete="off" required></label>
-    <div class="field"><span id="e-prix-l">Prix</span>
+    <div class="field" id="e-prix-w"><span id="e-prix-l">Prix</span>
       <div class="price">
         <button type="button" data-step="-0.1" aria-label="Baisser de 10 centimes">−</button>
         <input id="e-prix" inputmode="decimal" autocomplete="off" aria-labelledby="e-prix-l" aria-describedby="e-prix-err">
@@ -303,6 +303,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="vendor/simplewebauthn-browser-13.3.0.min.js"></script>
-<script src="admin.js?v=6"></script>
+<script src="config.js?v=1"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>

@@ -96,11 +96,16 @@
     /* ---------- 3. Titres : les lignes montent une à une ---------- */
     gsap.utils.toArray('h2.reveal').forEach(function (h) {
       gsap.set(h, { visibility: 'visible' });
-      SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-        onSplit: function (self) {
-          return gsap.from(self.lines, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.1,
-            scrollTrigger: { trigger: h, start: 'top 85%' } });
-        } });
+      var decouper = function () {
+        SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
+          onSplit: function (self) {
+            return gsap.from(self.lines, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.1,
+              scrollTrigger: { trigger: h, start: 'top 85%' } });
+          } });
+      };
+      // « Onze façons de craquer » : on attend le nombre de garnitures publié dans l'admin avant de découper le titre
+      if (h.querySelector('[data-compte]') && window.contenuPret) Promise.race([window.contenuPret, new Promise(function (r) { setTimeout(r, 1500); })]).then(decouper);
+      else decouper();
     });
     gsap.utils.toArray('.lead.reveal, .find.reveal, ul.reveal').forEach(function (el) {
       gsap.set(el, { visibility: 'visible' });

@@ -1,4 +1,5 @@
-/* Sécurité de l'admin Büse (fonctions serveur Cloudflare Pages, dossier functions/).
+/* Sécurité de l'admin d'un commerçant (fonctions serveur Cloudflare Pages, dossier functions/).
+   Ce fichier est le même pour tous les sites ; seul schema.mjs (ce qu'on a le droit de publier) change.
    Rien ici n'est secret : les secrets sont dans les variables d'environnement de Cloudflare.
 
    Protections :
@@ -57,8 +58,8 @@ export async function envoyerCode(env, email, code, fetchFn = fetch) {
     headers: { Authorization: `Bearer ${env.EMAIL_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: env.EMAIL_FROM, to: [email],
-      subject: `Votre code Büse : ${code}`,
-      text: `Votre code pour modifier le site Büse : ${code}\n\nIl est valable ${CODE_MINUTES} minutes.\nSi vous n'avez rien demandé, ignorez cet e-mail : personne ne peut entrer sans ce code.`
+      subject: `Votre code ${env.NOM_COMMERCE || ''} : ${code}`.replace('  ', ' '),
+      text: `Votre code pour modifier le site ${env.NOM_COMMERCE || ''} : ${code}\n\nIl est valable ${CODE_MINUTES} minutes.\nSi vous n'avez rien demandé, ignorez cet e-mail : personne ne peut entrer sans ce code.`
     })
   });
   if (!r.ok) throw new Error('envoi e-mail ' + r.status);
@@ -89,7 +90,7 @@ export function lireCookie(req, nom) {
   const m = (req.headers.get('cookie') || '').split(/;\s*/).find(c => c.startsWith(nom + '='));
   return m ? decodeURIComponent(m.slice(nom.length + 1)) : '';
 }
-export const COOKIE = '__Host-buse-admin';
+export const COOKIE = '__Host-admin';
 export function cookieSession(jeton) {
   return `${COOKIE}=${jeton}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_JOURS * 86400}`;
 }
@@ -113,7 +114,7 @@ export async function effacerEchecs(store, cleIp) { await store.delete('echecs-'
 
 /* ---------- Vérification du contenu envoyé ---------- */
 const TEXTE_OK = /^[^<>\u0000-\u001f\u007f]*$/; // pas de balise HTML, pas de caractère de contrôle
-function texte(v, max, obligatoire) {
+export function texte(v, max, obligatoire) {
   if (v === undefined || v === null) v = '';
   if (typeof v !== 'string') throw new Error('texte attendu');
   v = v.trim();
@@ -121,40 +122,12 @@ function texte(v, max, obligatoire) {
   if (v.length > max || !TEXTE_OK.test(v)) throw new Error('texte refusé');
   return v;
 }
-function prix(v) {
+export function prix(v) {
   if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > 100) throw new Error('prix refusé');
   return Math.round(v * 100) / 100;
 }
-function liste(v, max, fn) {
+export function liste(v, max, fn) {
   if (!Array.isArray(v) || v.length > max) throw new Error('liste refusée');
   return v.map(fn);
 }
-const IG = /^https:\/\/(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]{5,40}\/?(\?[A-Za-z0-9=&_-]{0,80})?$/;
-
-export function verifierContenu(c) {
-  if (!c || typeof c !== 'object' || Array.isArray(c)) throw new Error('contenu refusé');
-  const boisson = d => {
-    if (!d || typeof d !== 'object') throw new Error('boisson refusée');
-    const o = { nom: texte(d.nom, 60, true), prix: prix(d.prix), detail: texte(d.detail, 120) };
-    if (d.masque === true) o.masque = true;
-    return o;
-  };
-  const k = c.carte || {};
-  return {
-    saison: c.saison === 'hiver' ? 'hiver' : 'normale',
-    annonce: { afficher: c.annonce && c.annonce.afficher === true, texte: texte(c.annonce && c.annonce.texte, 90) },
-    carte: {
-      coffee: liste(k.coffee || [], 40, boisson),
-      sans_cafe: liste(k.sans_cafe || [], 40, boisson),
-      specials: liste(k.specials || [], 40, boisson),
-      hiver: liste(k.hiver || [], 40, boisson),
-      options: liste(k.options || [], 20, d => ({ ...boisson(d), en_hiver: d.en_hiver !== false }))
-    },
-    marches: liste(c.marches || [], 12, m => ({ nom: texte(m && m.nom, 80, true), quand: texte(m && m.quand, 80), adresse: texte(m && m.adresse, 140) })),
-    instagram: liste(c.instagram || [], 6, x => {
-      const lien = texte(x && x.lien, 200, true);
-      if (!IG.test(lien)) throw new Error('lien Instagram refusé');
-      return { lien };
-    })
-  };
-}
+export const IG = /^https:\/\/(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]{5,40}\/?(\?[A-Za-z0-9=&_-]{0,80})?$/;

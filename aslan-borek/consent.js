@@ -2,12 +2,11 @@
    Rien n'est chargé chez Instagram ou Google tant que le visiteur n'a pas accepté (RGPD).
    Le choix est gardé dans le navigateur (localStorage, pas un cookie) et modifiable via « Gérer les cookies ». */
 (function () {
-  /* ---------- À REMPLIR ---------- */
-  // Liens de publications Instagram à afficher (3 conseillés), ex. 'https://www.instagram.com/p/XXXXXXXX/'
-  var INSTAGRAM_POSTS = [];
-  // Marchés où trouver le camion : { nom, quand, adresse }
-  var MARCHES = [];
-  /* -------------------------------- */
+  /* Les publications Instagram et les marchés se remplissent dans l'admin (contenu.json, lu par contenu.js). */
+  (window.contenuPret || Promise.resolve(null)).then(function (c) {
+  c = c || {};
+  var INSTAGRAM_POSTS = (c.instagram || []).map(function (x) { return x && (x.lien || x); }).filter(function (u) { return typeof u === 'string' && /^https:\/\/(www\.)?instagram\.com\//.test(u); });
+  var MARCHES = (c.marches || []).filter(function (m) { return m && m.nom; });
 
   var KEY = 'aslan-consent';
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -22,7 +21,7 @@
     INSTAGRAM_POSTS.forEach(function (url) {
       var bq = document.createElement('blockquote');
       bq.className = 'instagram-media'; bq.setAttribute('data-instgrm-permalink', url); bq.setAttribute('data-instgrm-version', '14');
-      bq.innerHTML = '<a href="' + url + '">Voir cette publication sur Instagram</a>';
+      var lk = document.createElement('a'); lk.href = url; lk.textContent = 'Voir cette publication sur Instagram'; bq.appendChild(lk);
       grid.appendChild(bq);
     });
   }
@@ -34,7 +33,10 @@
     var ul = box.querySelector('ul');
     MARCHES.forEach(function (m, i) {
       var li = document.createElement('li');
-      li.innerHTML = '<b>' + m.nom + '</b><span>' + m.quand + '</span><button type="button" class="map-btn" data-i="' + i + '">Voir sur la carte</button>';
+      var b = document.createElement('b'); b.textContent = m.nom;
+      var sp = document.createElement('span'); sp.textContent = m.quand || '';
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'map-btn'; bt.dataset.i = i; bt.textContent = 'Voir sur la carte';
+      li.append(b, sp, bt);
       ul.appendChild(li);
     });
     box.addEventListener('click', function (e) {
@@ -46,7 +48,9 @@
   function showMap(i) {
     var frame = box.querySelector('.map-frame');
     frame.hidden = false;
-    frame.innerHTML = '<iframe title="Carte : ' + MARCHES[i].nom + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=' + encodeURIComponent(MARCHES[i].adresse) + '&output=embed"></iframe>';
+    frame.textContent = '';
+    var f = document.createElement('iframe'); f.title = 'Carte : ' + MARCHES[i].nom; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+    f.src = 'https://www.google.com/maps?q=' + encodeURIComponent(MARCHES[i].adresse || MARCHES[i].nom) + '&output=embed'; frame.appendChild(f);
   }
 
   function loadEmbeds() {
@@ -77,4 +81,5 @@
   if (!hasEmbeds) return;           // aucun contenu externe configuré : pas de bannière
   if (get() === 'yes') loadEmbeds();
   else if (get() === null) openBanner();
+  });
 })();

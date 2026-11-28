@@ -1,17 +1,14 @@
-/* Admin de Büse : voir admin/index.html. Fichier séparé pour que la page puisse interdire tout script intégré (CSP). */
+/* Admin d'un commerçant : le même fichier pour tous les sites, les différences sont dans admin/config.js.
+   Fichier séparé pour que la page puisse interdire tout script intégré (CSP). */
 (function () {
   /* ---------- Réglages ----------
      Fonctions serveur (Cloudflare) : /api/connexion (code par e-mail, connecté 30 jours, Face ID en bonus), /api/publier et /api/contenu.
      Sur l'ordinateur de test : wrangler pages dev (vrai moteur Cloudflare) ou node outils/admin-local.mjs. */
   var API = '/api/publier', AUTH = '/api/connexion';
-  var KEY = 'buse-admin-brouillon';
-  var SECTIONS = [
-    { id: 'coffee', titre: 'Coffee', saison: 'toujours', aide: 'Toute l\'année' },
-    { id: 'hiver', titre: 'Winter drinks', saison: 'hiver', aide: 'Carte d\'hiver' },
-    { id: 'sans_cafe', titre: 'No beans', saison: 'normale', aide: 'Carte normale · sans café' },
-    { id: 'specials', titre: 'Specials', saison: 'normale', aide: 'Carte normale' },
-    { id: 'options', titre: 'Options', saison: 'toujours', aide: 'Suppléments', plus: true }
-  ];
+  var CFG = window.ADMIN_CFG || {};
+  var KEY = CFG.id + '-admin-brouillon', FACEID_KEY = CFG.id + '-faceid-ici';
+  var SECTIONS = CFG.sections || [];
+  var PRIX = CFG.prix !== false, SAISONS = !!CFG.saisons, ELEMENT = CFG.element || 'boisson';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var publie = null, b = null; // b = brouillon en cours
@@ -51,10 +48,9 @@
 
   /* ---------- Carte ---------- */
   function renderCarte() {
+    $('.seg').hidden = !SAISONS; $('#saison-hint').hidden = !SAISONS;
     $$('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.saison === b.saison ? 'true' : 'false'); });
-    $('#saison-hint').textContent = b.saison === 'hiver'
-      ? 'Le site montre : Coffee + Winter drinks + options.'
-      : 'Le site montre : Coffee + No beans + Specials + options.';
+    if (SAISONS) $('#saison-hint').textContent = CFG.saisons[b.saison === 'hiver' ? 'hiver' : 'normale'];
     var box = $('#sections'); box.textContent = '';
     var order = SECTIONS.slice().sort(function (x, y) { return off(x) - off(y); });
     order.forEach(function (s) {
@@ -68,7 +64,7 @@
       list.forEach(function (d, i) {
         var row = document.createElement('button'); row.type = 'button';
         var was = old.filter(function (o) { return o.nom === d.nom; })[0];
-        var changed = !was || was.prix !== d.prix || (was.detail || '') !== (d.detail || '') || !!was.masque !== !!d.masque;
+        var changed = !was || (PRIX && was.prix !== d.prix) || (was.detail || '') !== (d.detail || '') || !!was.masque !== !!d.masque;
         row.className = 'row' + (d.masque ? ' masque' : '') + (changed ? ' changed' : '');
         var n = document.createElement('span'); n.className = 'n';
         var nb = document.createElement('b'); nb.textContent = d.nom || 'Sans nom';
@@ -76,21 +72,21 @@
         var sm = document.createElement('small');
         sm.textContent = d.masque ? 'Indisponible : caché sur le site' : (d.detail || (s.id === 'options' && d.en_hiver === false ? 'Pas avec la carte d\'hiver' : ''));
         if (sm.textContent) n.appendChild(sm);
-        var p = document.createElement('span'); p.className = 'p'; p.textContent = prixTxt(d.prix, s.plus);
         var ch = document.createElement('span'); ch.className = 'chev'; ch.setAttribute('aria-hidden', 'true'); ch.textContent = '›';
-        row.append(n, p, ch);
-        row.setAttribute('aria-label', 'Modifier ' + (d.nom || 'la boisson') + ', ' + prixTxt(d.prix, s.plus));
+        if (PRIX) { var p = document.createElement('span'); p.className = 'p'; p.textContent = prixTxt(d.prix, s.plus); row.append(n, p, ch); }
+        else row.append(n, ch);
+        row.setAttribute('aria-label', 'Modifier ' + (d.nom || 'la ' + ELEMENT) + (PRIX ? ', ' + prixTxt(d.prix, s.plus) : ''));
         row.addEventListener('click', function () { openEdit(s, i); });
         card.appendChild(row);
       });
       var add = document.createElement('button'); add.type = 'button'; add.className = 'add';
-      add.textContent = '+ Ajouter ' + (s.plus ? 'une option' : 'une boisson');
-      add.addEventListener('click', function () { list.push({ nom: '', prix: 0, detail: '' }); if (s.plus) list[list.length - 1].en_hiver = true; openEdit(s, list.length - 1, true); });
+      add.textContent = '+ Ajouter ' + (s.plus ? 'une option' : 'une ' + ELEMENT);
+      add.addEventListener('click', function () { var n = { nom: '', detail: '' }; if (PRIX) n.prix = 0; if (s.plus) n.en_hiver = true; list.push(n); openEdit(s, list.length - 1, true); });
       card.appendChild(add);
       box.appendChild(card);
     });
   }
-  function off(s) { return s.saison !== 'toujours' && s.saison !== b.saison ? 1 : 0; }
+  function off(s) { return SAISONS && s.saison && s.saison !== 'toujours' && s.saison !== b.saison ? 1 : 0; }
   $$('.seg button').forEach(function (x) { x.addEventListener('click', function () { b.saison = x.dataset.saison; renderCarte(); save(); }); });
 
   /* fenêtre « Modifier » */
@@ -98,7 +94,8 @@
   function openEdit(s, i, isNew) {
     cur = { s: s, i: i, isNew: !!isNew };
     var d = b.carte[s.id][i];
-    $('#edit-title').textContent = isNew ? (s.plus ? 'Nouvelle option' : 'Nouvelle boisson') : 'Modifier ' + d.nom;
+    $('#edit-title').textContent = isNew ? (s.plus ? 'Nouvelle option' : 'Nouvelle ' + ELEMENT) : 'Modifier ' + d.nom;
+    $('#e-prix-w').hidden = !PRIX;
     $('#e-nom').value = d.nom; $('#e-prix').value = Number(d.prix || 0).toFixed(2).replace('.', ',');
     $('#e-prix-l').textContent = s.plus ? 'Supplément (€)' : 'Prix (€)';
     $('#e-detail').value = d.detail || ''; $('#e-dispo').checked = !d.masque;
@@ -116,8 +113,8 @@
   function applyEdit() {
     var d = b.carte[cur.s.id][cur.i], n = lirePrix($('#e-prix').value), nom = $('#e-nom').value.trim();
     if (!nom) { $('#e-nom').focus(); $('#e-nom').setAttribute('aria-invalid', 'true'); return false; }
-    if (!isFinite(n) || n < 0 || n > 100) { $('#e-prix-err').textContent = 'Entrez un prix, par exemple 4,50.'; $('#e-prix').setAttribute('aria-invalid', 'true'); $('#e-prix').focus(); return false; }
-    d.nom = nom; d.prix = n; d.detail = $('#e-detail').value.trim();
+    if (PRIX && (!isFinite(n) || n < 0 || n > 100)) { $('#e-prix-err').textContent = 'Entrez un prix, par exemple 4,50.'; $('#e-prix').setAttribute('aria-invalid', 'true'); $('#e-prix').focus(); return false; }
+    d.nom = nom; if (PRIX) d.prix = n; d.detail = $('#e-detail').value.trim();
     if ($('#e-dispo').checked) delete d.masque; else d.masque = true;
     if (cur.s.plus) d.en_hiver = $('#e-hiver').checked;
     return true;
@@ -196,11 +193,11 @@
 
   /* ---------- Aperçu en direct ---------- */
   var frame = $('#preview'), frameReady = false;
-  function sendPreview() { if (frameReady) frame.contentWindow.postMessage({ type: 'buse-apercu', contenu: propre() }, location.origin); }
+  function sendPreview() { if (frameReady) frame.contentWindow.postMessage({ type: 'admin-apercu', contenu: propre() }, location.origin); }
   frame.addEventListener('load', function () { frameReady = frame.src.indexOf('apercu') > -1; setTimeout(sendPreview, 400); });
   $$('.prev-jump button').forEach(function (x) { x.addEventListener('click', function () {
     var d = frame.contentDocument; if (!d) return;
-    var w = frame.contentWindow, el = x.dataset.go === 'carte' ? d.querySelector('.paper') : d.getElementById(x.dataset.go);
+    var w = frame.contentWindow, el = x.dataset.go === 'carte' ? (d.querySelector(CFG.carteSelecteur || '#carte') || d.getElementById('carte')) : d.getElementById(x.dataset.go);
     // on fait défiler seulement l'aperçu, pas la page admin
     w.scrollTo(0, x.dataset.go === 'top' || !el ? 0 : el.getBoundingClientRect().top + w.pageYOffset - 80);
   }); });
@@ -223,14 +220,14 @@
   }
   function changes() {
     var a = publie, c = propre(), out = [];
-    if (a.saison !== c.saison) out.push(['Carte affichée', a.saison === 'hiver' ? 'Hiver' : 'Normale', c.saison === 'hiver' ? 'Hiver' : 'Normale']);
+    if (SAISONS && a.saison !== c.saison) out.push(['Carte affichée', a.saison === 'hiver' ? 'Hiver' : 'Normale', c.saison === 'hiver' ? 'Hiver' : 'Normale']);
     SECTIONS.forEach(function (s) {
       var o = a.carte[s.id] || [], n = c.carte[s.id] || [];
       n.forEach(function (d) {
         var w = o.filter(function (x) { return x.nom === d.nom; })[0];
-        if (!w) out.push(['Ajouté dans ' + s.titre, null, d.nom + ' · ' + prixTxt(d.prix, s.plus)]);
+        if (!w) out.push(['Ajouté dans ' + s.titre, null, d.nom + (PRIX ? ' · ' + prixTxt(d.prix, s.plus) : '')]);
         else {
-          if (w.prix !== d.prix) out.push([d.nom, prixTxt(w.prix, s.plus), prixTxt(d.prix, s.plus)]);
+          if (PRIX && w.prix !== d.prix) out.push([d.nom, prixTxt(w.prix, s.plus), prixTxt(d.prix, s.plus)]);
           if ((w.detail || '') !== (d.detail || '')) out.push([d.nom + ' (détail)', w.detail || 'vide', d.detail || 'vide']);
           if (!!w.masque !== !!d.masque) out.push([d.nom, null, d.masque ? 'indisponible' : 'de nouveau disponible']);
           if (s.plus && (w.en_hiver !== false) !== (d.en_hiver !== false)) out.push([d.nom, null, d.en_hiver === false ? 'plus avec la carte d\'hiver' : 'aussi avec la carte d\'hiver']);
@@ -288,7 +285,7 @@
 
   /* ---------- Connexion : code reçu par e-mail (connecté 30 jours), et en bonus Face ID ---------- */
   var WA = window.SimpleWebAuthnBrowser, faceIdPossible = !!(WA && WA.browserSupportsWebAuthn && WA.browserSupportsWebAuthn());
-  var EMAIL_KEY = 'buse-admin-email';
+  var EMAIL_KEY = CFG.id + '-admin-email';
   function etape(id) { ['l-faceid', 'l-email', 'l-code'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
   function erreur(msg) { $('#login-err').textContent = msg || ''; }
   function post(data) {
@@ -306,7 +303,7 @@
   function entrer(proposerFaceId) {
     $('#login').hidden = true; erreur(''); $('#logout').hidden = false;
     var suite = function () {
-      if (proposerFaceId && faceIdPossible) { var vu = ''; try { vu = localStorage.getItem('buse-faceid-ici'); } catch (e) {} if (!vu) $('#propose').showModal(); }
+      if (proposerFaceId && faceIdPossible) { var vu = ''; try { vu = localStorage.getItem(FACEID_KEY); } catch (e) {} if (!vu) $('#propose').showModal(); }
     };
     if (publie) { $('#app').hidden = false; $('#bottom').hidden = false; updateStatus(); toast('Connecté pour 30 jours sur ce téléphone.'); suite(); }
     else charger().then(function () { toast('Connecté pour 30 jours sur ce téléphone.'); suite(); });
@@ -359,13 +356,13 @@
     }).then(function (rep) { return post({ action: 'faceid-activer', reponse: rep, appareil: /iPhone/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Ordinateur' }); })
       .then(function (d) {
         if (!d._ok) throw new Error(d.erreur);
-        try { localStorage.setItem('buse-faceid-ici', '1'); } catch (e) {}
+        try { localStorage.setItem(FACEID_KEY, '1'); } catch (e) {}
         faceIdConnu = true; $('#propose').close(); toast('Face ID activé. La prochaine fois, un seul geste.');
       })
       .catch(function (e) { $('#propose').close(); toast(e && e.name === 'NotAllowedError' ? 'Face ID pas activé. Vous pourrez réessayer à la prochaine connexion.' : 'Face ID n\'a pas pu être activé.', true); })
       .then(function () { occupe(btn); });
   });
-  $('#b-plus-tard').addEventListener('click', function () { try { localStorage.setItem('buse-faceid-ici', 'plus-tard'); } catch (e) {} });
+  $('#b-plus-tard').addEventListener('click', function () { try { localStorage.setItem(FACEID_KEY, 'plus-tard'); } catch (e) {} });
   $('#logout').addEventListener('click', function () {
     fetch(AUTH, { method: 'DELETE', credentials: 'same-origin' }).then(function () { location.reload(); });
   });

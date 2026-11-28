@@ -77,7 +77,11 @@ Installés après une revue de sécurité (novembre 2026), seulement les parties
 
 **En cas de conflit, ce fichier gagne sur les skills** : garder `overflow-x:hidden` avant `clip` (iOS < 16), les petits titres en capitales espacées sont autorisés quand ils viennent de la marque (ex. menu papier de Büse), et jamais de fait inventé.
 
-## Admin pour les commerçants (essai sur Büse)
+## Admin pour les commerçants (Büse et Aslan Börek)
+
+- **Même admin pour tous les commerçants** : `admin/admin.js`, `admin/vendor/`, `serveur/securite.mjs`, `serveur/handlers.mjs`, `serveur/stockage-d1.mjs` et `functions/api/*.js` sont **identiques** dans chaque dossier de site (chaque site est un projet Cloudflare Pages séparé). Ce qui change par commerçant : `admin/config.js` (sections, prix oui/non, saisons, mot « boisson »/« garniture »), `admin/index.html` (couleurs, polices, logo, idées d'annonces), `serveur/schema.mjs` (ce qu'on a le droit de publier), `contenu.json` + `contenu.js` (comment la page applique le contenu), `wrangler.toml`. **Une correction dans un fichier commun = la copier dans tous les sites.**
+- **Aslan Börek** : garnitures Végétariens / Viandes (nom, « ce qu'il y a dedans », disponible, ordre ; `badge:false` pour le Mix), pas de prix (affichés au camion), pas de saisons ; annonce = pastille dorée sur l'affiche rouge ; « Onze façons de craquer » suit le nombre de garnitures (`[data-compte]`, `animations.js` attend `window.contenuPret` avant de découper ce titre avec SplitText, sinon le mot est dupliqué) ; les garnitures déjà dans la page sont réutilisées (photo/vidéo au survol gardées). Test local sur le port 8092 (`aslan-borek/.dev.vars`). Un seul `wrangler pages dev` à la fois.
+
 
 - Le contenu qui change souvent est dans `buse/contenu.json` (saison hiver/normale, carte et prix, `masque` = boisson indisponible, options, annonce du moment, marchés, liens Instagram). `contenu.js` l'applique à la page au chargement (`fetch` en `no-cache`) ; la carte écrite dans le HTML sert de secours. `consent.js` lit marchés et Instagram depuis ce fichier.
 - **Admin maison** `buse/admin/index.html` (Decap a été essayé puis abandonné : fait pour ordinateur, peu lisible sur iPhone). Pensé téléphone, inspiré des meilleurs éditeurs : toucher une ligne pour la modifier (Shopify), prix avec −/+, interrupteur « Disponible » (rupture), choix de saison en un geste, annonce avec idées de messages, onglet **Aperçu** en direct (iframe `?apercu=1` + `postMessage`, même origine), brouillon gardé dans le navigateur (rien n'est perdu), **liste des changements avant de publier** (« Espresso : 2,50 € → 2,80 € »), « Tout annuler ».
@@ -91,7 +95,6 @@ Installés après une revue de sécurité (novembre 2026), seulement les parties
   - Fichiers : `buse/serveur/{securite,handlers,stockage-d1}.mjs`, `buse/functions/api/{connexion,publier,contenu}.js`, `buse/wrangler.toml` (`nodejs_compat`, base D1 `ADMIN_DB`), `buse/_headers` (CSP stricte sur `/admin/*`). Ignorés : `.dev.vars`, `.wrangler/`.
   - Tests : `wrangler pages dev . --port 8091` dans `buse/` (vrai moteur Cloudflare + D1 local ; `buse/.dev.vars` avec `ADMIN_EMAILS=test@exemple.be`, `SESSION_SECRET`, `ADMIN_ORIGINE=http://localhost:8091`) ou `node outils/admin-local.mjs` (Node, port 8090) ; 26 attaques testées et bloquées (dont Face ID sans connexion, faux Face ID, Face ID depuis un faux site) ; Face ID testé avec l'authentificateur virtuel de Chromium (`WebAuthn.addVirtualAuthenticator`). Réglages : `node outils/creer-acces.mjs "Büse" adresse@commercant.be`.
   - Limites : quelqu'un qui spamme des essais peut fermer l'admin 1 h (jamais l'ouvrir) ; la sécurité dépend de la boîte e-mail du commerçant.
-- Pour Aslan, même principe à reproduire si Gaël valide.
 
 ## SEO et mise en ligne
 

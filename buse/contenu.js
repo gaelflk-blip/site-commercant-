@@ -67,7 +67,7 @@
   // Aperçu dans l'admin : le brouillon est envoyé par la page admin (même site seulement)
   if (/[?&]apercu=1/.test(location.search)) {
     addEventListener('message', function (e) {
-      if (e.origin !== location.origin || !e.data || e.data.type !== 'buse-apercu') return;
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'admin-apercu') return;
       window.__apercu = true; appliquer(e.data.contenu);
     });
   }

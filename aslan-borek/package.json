@@ -1,0 +1,9 @@
+{
+  "name": "aslan-borek-site",
+  "private": true,
+  "type": "module",
+  "description": "Site d'Aslan Börek. Dépendance utilisée seulement par les fonctions de l'admin sur Cloudflare Pages.",
+  "dependencies": {
+    "@simplewebauthn/server": "^13.3.3"
+  }
+}

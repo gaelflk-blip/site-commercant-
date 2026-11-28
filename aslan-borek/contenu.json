@@ -1,0 +1,59 @@
+{
+  "annonce": {
+    "afficher": false,
+    "texte": ""
+  },
+  "carte": {
+    "vege": [
+      {
+        "nom": "Fromage",
+        "detail": "Féta, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Pomme de terre",
+        "detail": "Pomme de terre, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Chèvre-miel",
+        "detail": "Chèvre, miel, thym et beurre salé"
+      },
+      {
+        "nom": "Épinards",
+        "detail": "Épinards, féta, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Poireaux",
+        "detail": "Poireaux, féta, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Champignons",
+        "detail": "Champignons, féta, oignons, épices et beurre salé"
+      }
+    ],
+    "viande": [
+      {
+        "nom": "Bœuf",
+        "detail": "Bœuf, féta, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Lahmacun",
+        "detail": "Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Poulet",
+        "detail": "Poulet, féta, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Poulet-courgette",
+        "detail": "Poulet, courgette, féta, oignons, persil, épices et beurre salé"
+      },
+      {
+        "nom": "Mix 3 ingrédients",
+        "detail": "Au choix dans la carte, avec oignons, persil, fromage, épices et beurre salé",
+        "badge": false
+      }
+    ]
+  },
+  "marches": [],
+  "instagram": []
+}
