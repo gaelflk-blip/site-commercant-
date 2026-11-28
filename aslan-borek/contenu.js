@@ -30,10 +30,11 @@
     var ph = c.photos || {}, tx = c.textes || {};
     document.querySelectorAll('[data-photo]').forEach(function (img) {
       if (!img.dataset.origine) img.dataset.origine = img.getAttribute('src') + '|' + (img.getAttribute('alt') || '');
+      if (img.dataset.originePos === undefined) img.dataset.originePos = img.style.objectPosition || '';
       var p = ph[img.dataset.photo], o = img.dataset.origine.split('|');
       var src = p ? p.src : o[0];
       if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-      img.style.objectPosition = p ? p.x + '% ' + p.y + '%' : '';
+      img.style.objectPosition = p ? p.x + '% ' + p.y + '%' : img.dataset.originePos;
       img.setAttribute('alt', p && p.alt ? p.alt : (p && /^api\//.test(p.src) ? '' : o.slice(1).join('|')));
     });
     document.querySelectorAll('[data-texte]').forEach(function (el) {
