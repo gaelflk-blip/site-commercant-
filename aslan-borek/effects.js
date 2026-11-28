@@ -63,8 +63,9 @@
   document.querySelectorAll('.dish[data-img]').forEach(function (d) {
     d.addEventListener('pointerenter', function () {
       pimg.src = d.dataset.img;
-      if (d.dataset.video) { pvid.src = d.dataset.video; pvid.hidden = false; pvid.play().catch(function () {}); }
-      else { pvid.pause(); pvid.hidden = true; }
+      var ia = preview.querySelector('.ia-preview');
+      if (d.dataset.video) { pvid.src = d.dataset.video; pvid.hidden = false; pvid.play().catch(function () {}); if (ia) ia.hidden = false; }
+      else { pvid.pause(); pvid.hidden = true; if (ia) ia.hidden = true; }
       gsap.to(preview, { autoAlpha: 1, scale: 1, rotate: -3, duration: 0.35, ease: 'back.out(1.7)' });
     });
     d.addEventListener('pointerleave', function () { gsap.to(preview, { autoAlpha: 0, scale: 0.6, rotate: 0, duration: 0.25 }); });

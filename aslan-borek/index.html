@@ -92,9 +92,9 @@
  ]
 }
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=25">
+<link rel="stylesheet" href="fonts/fonts.css?v=26">
 <link rel="preload" href="fonts/bricolagegrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/lenis.css?v=25">
+<link rel="stylesheet" href="vendor/lenis.css?v=26">
 <script>
 document.documentElement.classList.add('js');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -199,6 +199,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem)
 .truck{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
 .truck-photos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .truck-photos img,.truck-photos video{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+.truck-video{height:100%}
 .truck-photos > :first-child{grid-row:span 2;aspect-ratio:2/3}
 .truck-photos img:not(:first-child){aspect-ratio:4/3}
 .find{margin-top:28px;padding:22px;border-left:4px solid var(--red);background:var(--flour)}
@@ -288,6 +289,10 @@ html:not(.anim) .marquee-track span[aria-hidden]{display:none}
 .hero-photo::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .hero-photo .stamp{z-index:2}
+/* Vidéos générées avec l'IA à partir de nos photos : petite étiquette visible (règlement (UE) 2024/1689, art. 50) */
+.ia{position:absolute;left:10px;top:10px;z-index:3;background:rgba(18,29,56,.72);color:#fff;font:600 .68rem/1 var(--body);letter-spacing:.02em;padding:5px 8px;border-radius:999px;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.step figure,.truck-video{position:relative}
+.ia-note{margin-top:18px;font-size:.85rem;color:var(--muted)}
 .bigtype{overflow:hidden;padding:clamp(28px,5vw,56px) 0;background:var(--white)}
 .bigtype-row{display:flex;gap:.4em;white-space:nowrap;font-family:var(--display);font-weight:800;font-size:clamp(3rem,11vw,9rem);line-height:1;letter-spacing:-.03em;will-change:transform}
 .bigtype-row span{color:var(--tile)}
@@ -479,7 +484,7 @@ footer a{display:inline-block;padding-block:4px}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img src="img/logo.webp?v=25" alt="Aslan Börek, spécialités turques" width="260" height="120" style="height:44px;width:auto"></a>
+    <a class="brand" href="#"><img src="img/logo.webp?v=26" alt="Aslan Börek, spécialités turques" width="260" height="120" style="height:44px;width:auto"></a>
     <nav aria-label="Navigation principale">
       <a href="#carte">La carte</a>
       <a href="#camion">Où est le camion</a>
@@ -492,7 +497,7 @@ footer a{display:inline-block;padding-block:4px}
 
 <main>
   <section class="affiche" aria-label="Aslan Börek, spécialités turques">
-    <img class="affiche-lion" src="img/lion-sticker.webp?v=25" alt="" width="502" height="479">
+    <img class="affiche-lion" src="img/lion-sticker.webp?v=26" alt="" width="502" height="479">
     <div class="affiche-badge" aria-hidden="true">
       <svg viewBox="0 0 200 200"><defs><path id="cercle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
         <circle cx="100" cy="100" r="98"/><text><textPath href="#cercle">PÂTE À PAIN FAITE MAISON ★ FAIT MAIN ★ </textPath></text>
@@ -512,10 +517,11 @@ footer a{display:inline-block;padding-block:4px}
   <section class="hero scrub" style="padding:0">
     <div class="hero-photo">
       <picture>
-        <source media="(orientation: portrait)" srcset="img/hero-poster-m.jpg?v=25">
-        <img src="img/hero-poster.jpg?v=25" alt="Une main gantée dépose de la roquette fraîche sur un börek doré, servi sur une ardoise" width="1280" height="720" loading="lazy">
+        <source media="(orientation: portrait)" srcset="img/hero-poster-m.jpg?v=26">
+        <img src="img/hero-poster.jpg?v=26" alt="Une main gantée dépose de la roquette fraîche sur un börek doré, servi sur une ardoise" width="1280" height="720" loading="lazy">
       </picture>
-      <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true" data-src="video/hero.mp4?v=25" data-src-m="video/hero-m.mp4?v=25"></video>
+      <span class="ia">Vidéo animée par IA</span>
+      <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true" data-src="video/hero.mp4?v=26" data-src-m="video/hero-m.mp4?v=26"></video>
       <div class="scrub-shade"></div>
       <p class="video-cap">En direct de la plaque.</p>
     </div>
@@ -530,27 +536,31 @@ footer a{display:inline-block;padding-block:4px}
       <p class="lead reveal" data-texte="etapes-intro">Chaque börek part d'un pâton de pâte à pain, étalé à la main sur la planche. On garnit avec des produits frais et locaux, puis on cuit sur la plaque avec une noisette de beurre salé.</p>
       <div class="steps">
         <div class="step reveal"><figure>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=25" data-src="video/etape-1.mp4?v=25" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
+          <span class="ia" aria-hidden="true">Animé par IA</span>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=26" data-src="video/etape-1.mp4?v=26" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
           <figcaption data-texte="etape-1-titre">On étale.</figcaption></figure>
           <p data-texte="etape-1-texte">Fine comme une feuille, à la main sur la planche.</p>
         </div>
         <div class="step reveal"><figure>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=25" data-src="video/etape-2.mp4?v=25" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
+          <span class="ia" aria-hidden="true">Animé par IA</span>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=26" data-src="video/etape-2.mp4?v=26" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
           <figcaption data-texte="etape-2-titre">On garnit.</figcaption></figure>
           <p data-texte="etape-2-texte">Féta, oignons, persil, épices et votre garniture.</p>
         </div>
         <div class="step reveal"><figure>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=25" data-src="video/etape-3.mp4?v=25" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
+          <span class="ia" aria-hidden="true">Animé par IA</span>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=26" data-src="video/etape-3.mp4?v=26" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
           <figcaption data-texte="etape-3-titre">On dore.</figcaption></figure>
           <p data-texte="etape-3-texte">Sur la plaque, au beurre salé. Plié, servi chaud.</p>
         </div>
       </div>
+      <p class="ia-note">Les vidéos de ce site sont animées par intelligence artificielle à partir de nos propres photos.</p>
     </div>
   </section>
 
   <section id="carte" class="menu">
     <div class="wrap">
-      <img class="float-borek float-lion" src="img/lion-sticker.webp?v=25" alt="" width="502" height="479" loading="lazy">
+      <img class="float-borek float-lion" src="img/lion-sticker.webp?v=26" alt="" width="502" height="479" loading="lazy">
       <p class="lion-bubble" aria-hidden="true">Moi&nbsp;? Chèvre-miel, toujours.</p>
       <p class="kicker" aria-hidden="true">★ La carte</p>
       <h2 class="reveal"><span data-compte>Onze</span> façons de craquer.</h2>
@@ -568,7 +578,7 @@ footer a{display:inline-block;padding-block:4px}
         <div data-liste="viande">
           <h3>Viandes</h3>
           <div class="dish reveal"><b>Bœuf</b><span class="tag viande">Viande</span><small>Bœuf, féta, oignons, persil, épices et beurre salé</small></div>
-          <div class="dish reveal" data-img="img/lahmacun-poster.jpg?v=25" data-video="video/lahmacun.mp4?v=25"><b>Lahmacun</b><span class="tag viande">Viande</span><small>Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé</small></div>
+          <div class="dish reveal" data-img="img/lahmacun-poster.jpg?v=26" data-video="video/lahmacun.mp4?v=26"><b>Lahmacun</b><span class="tag viande">Viande</span><small>Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Poulet</b><span class="tag viande">Viande</span><small>Poulet, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Poulet-courgette</b><span class="tag viande">Viande</span><small>Poulet, courgette, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Mix 3 ingrédients</b><small>Au choix dans la carte, avec oignons, persil, fromage, épices et beurre salé</small></div>
@@ -580,8 +590,8 @@ footer a{display:inline-block;padding-block:4px}
   </section>
 
   <section class="relief" aria-label="Garni à la minute">
-    <div class="relief-media" data-img="img/borek-roquette.jpg?v=25" data-depth="img/roquette-profondeur.jpg?v=25">
-      <img src="img/borek-roquette.jpg?v=25" alt="Une main gantée laisse tomber de la roquette fraîche sur un börek doré" width="1024" height="682" loading="lazy">
+    <div class="relief-media" data-img="img/borek-roquette.jpg?v=26" data-depth="img/roquette-profondeur.jpg?v=26">
+      <img src="img/borek-roquette.jpg?v=26" alt="Une main gantée laisse tomber de la roquette fraîche sur un börek doré" width="1024" height="682" loading="lazy">
       <div class="relief-shade"></div>
     </div>
     <div class="wrap relief-text">
@@ -593,9 +603,10 @@ footer a{display:inline-block;padding-block:4px}
   <section id="camion" class="tiles">
     <div class="wrap truck">
       <div class="truck-photos reveal">
-        <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=25" data-src="video/camion.mp4?v=25" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video>
-        <img data-photo="camion-1" src="img/camion-marche.webp?v=25" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
-        <img data-photo="camion-2" src="img/camion-profil.webp?v=25" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
+        <div class="truck-video"><span class="ia" aria-hidden="true">Animé par IA</span>
+        <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=26" data-src="video/camion.mp4?v=26" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video></div>
+        <img data-photo="camion-1" src="img/camion-marche.webp?v=26" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
+        <img data-photo="camion-2" src="img/camion-profil.webp?v=26" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
       </div>
       <div>
         <p class="kicker" aria-hidden="true">★ Le camion</p>
@@ -628,8 +639,8 @@ footer a{display:inline-block;padding-block:4px}
         <p class="contact-links">Ou appelez directement <a href="tel:+33767444974">Arnaud</a> · <a href="tel:+33767587809">Damla</a> · <a href="mailto:aslan.borek.bxl@gmail.com?subject=Demande%20traiteur">par e-mail</a></p>
       </div>
       <div>
-      <img data-photo="evenements" src="img/traiteur-table.webp?v=25" alt="Le camion Citroën Type H blanc installé dans une salle, devant une table dressée « Bon appétit »" loading="lazy" width="1000" height="750">
-        <img class="truck-cut" src="img/camion-detoure.webp?v=25" alt="" width="766" height="767" loading="lazy">
+      <img data-photo="evenements" src="img/traiteur-table.webp?v=26" alt="Le camion Citroën Type H blanc installé dans une salle, devant une table dressée « Bon appétit »" loading="lazy" width="1000" height="750">
+        <img class="truck-cut" src="img/camion-detoure.webp?v=26" alt="" width="766" height="767" loading="lazy">
       </div>
     </div>
   </section>
@@ -646,7 +657,7 @@ footer a{display:inline-block;padding-block:4px}
   <p>Ce site affiche des publications Instagram et des cartes Google Maps. Ces services déposent des cookies. Vous pouvez les accepter ou les refuser : le site fonctionne dans les deux cas. <a href="confidentialite.html">En savoir plus</a></p>
   <div class="choices"><button type="button" data-choice="yes">Accepter</button><button type="button" data-choice="no">Refuser</button></div>
 </div>
-<div class="preview" aria-hidden="true"><img alt="" src="img/garniture-epinards.jpg"><video muted playsinline loop preload="none" hidden></video></div>
+<div class="preview" aria-hidden="true"><img alt="" src="img/garniture-epinards.jpg"><video muted playsinline loop preload="none" hidden></video><span class="ia ia-preview" hidden>Animé par IA</span></div>
 <div class="cursor" aria-hidden="true"></div><div class="cursor-label" aria-hidden="true">Voir</div>
 
 <footer>
@@ -664,15 +675,15 @@ footer a{display:inline-block;padding-block:4px}
 </footer>
 
 <a class="mobile-call" href="tel:+33767444974">Appeler Aslan Börek</a>
-<script src="vendor/gsap.min.js?v=25" defer></script>
-<script src="vendor/ScrollTrigger.min.js?v=25" defer></script>
-<script src="vendor/SplitText.min.js?v=25" defer></script>
-<script src="vendor/lenis.min.js?v=25" defer></script>
-<script src="contenu.js?v=25" defer></script>
-<script src="animations.js?v=25" defer></script>
-<script src="hero-video.js?v=25" defer></script>
-<script src="effects.js?v=25" defer></script>
-<script src="consent.js?v=25" defer></script>
-<script src="depth3d.js?v=25" defer></script>
+<script src="vendor/gsap.min.js?v=26" defer></script>
+<script src="vendor/ScrollTrigger.min.js?v=26" defer></script>
+<script src="vendor/SplitText.min.js?v=26" defer></script>
+<script src="vendor/lenis.min.js?v=26" defer></script>
+<script src="contenu.js?v=26" defer></script>
+<script src="animations.js?v=26" defer></script>
+<script src="hero-video.js?v=26" defer></script>
+<script src="effects.js?v=26" defer></script>
+<script src="consent.js?v=26" defer></script>
+<script src="depth3d.js?v=26" defer></script>
 </body>
 </html>
