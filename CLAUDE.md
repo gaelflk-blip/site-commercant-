@@ -21,7 +21,7 @@ Mets-le à jour quand une décision change.
 
 **Büse, carte de saison** : `<html data-saison="hiver">` n'affiche que la carte d'hiver (classes `.hiver` / `.ete` sur la carte papier, les cartes boissons et le Sirop). Pour revenir à la carte normale : retirer l'attribut et remettre dans le JSON-LD les sections No beans, Specials et le Sirop (Coffee reste toute l'année) (voir le commit « carte d'hiver » v10 dans l'historique).
 
-**Aslan Börek, infos reçues d'Arnaud** : BCE BE 0703.878.619 (dans les mentions légales) ; marchés : Place des Chasseurs Ardennais, Place Dumon, Place Flagey, Place du Luxembourg, Place du Châtelain (dans `contenu.json`, **jours et horaires encore inconnus**) ; nouvelle photo `img/camion-salle.webp` (Type H dans une salle, table dressée, camion un peu flou) dans « Le camion », petite photo du bas.
+**Aslan Börek, infos reçues d'Arnaud** : BCE BE 0703.878.619 (dans les mentions légales) ; marchés : Place des Chasseurs Ardennais, Place Dumon, Place Flagey, Place du Luxembourg, Place du Châtelain (dans `contenu.json`, **jours et horaires encore inconnus**) ; nouvelle photo (Type H dans une salle, table dressée « Bon appétit », camion un peu flou) recadrée en `img/traiteur-table.webp` dans la partie Traiteur, à la place de `comptoir-evenement.webp` (choix de Gaël).
 
 Infos encore manquantes : voir les champs `[entre crochets]` surlignés en jaune dans les `mentions-legales.html`, et les commentaires `À COMPLÉTER` dans le code.
 
