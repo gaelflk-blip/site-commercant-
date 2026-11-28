@@ -34,6 +34,7 @@ Infos encore manquantes : voir les champs `[entre crochets]` surlignés en jaune
 5. **Une couleur par section**, deux sections voisines jamais de la même couleur.
 6. **Textes courts et percutants** (« On étale. On garnit. On dore. », « Cherchez le lion rouge. »). Jamais de fait inventé : prix, lieux, avis, années, ingrédients doivent venir du commerçant ou de ses photos.
 7. **Pas de photo où un visage est reconnaissable** sans accord.
+9. **Les vidéos IA d'Aslan, Gaël les trouve magnifiques : on les garde** (avec la pastille « Animé par IA »). Ne pas juger un site en le comparant à l'autre : chaque produit a son univers (Büse = photos téléphone et objets ; Aslan = vidéos de cuisson soignées).
 8. Gaël a trouvé le börek détouré géant « trop » : éviter les détourages IA en très grand, ils manquent de netteté.
 
 ## Technique (stack et règles)
