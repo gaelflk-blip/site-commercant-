@@ -5,8 +5,17 @@
      Fonctions serveur (Cloudflare) : /api/connexion (code par e-mail, connecté 30 jours, Face ID en bonus), /api/publier et /api/contenu.
      Sur l'ordinateur de test : wrangler pages dev (vrai moteur Cloudflare) ou node outils/admin-local.mjs. */
   var API = '/api/publier', AUTH = '/api/connexion';
+  /* Mode démo : sur l'aperçu GitHub (pas de serveur), pour essayer l'admin sans rien publier.
+     Le code est toujours 123456 et la « publication » reste dans ce navigateur. Jamais actif sur le vrai site. */
+  var DEMO = /\.github\.io$/.test(location.hostname) || (/[?&]demo=1/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   var CFG = window.ADMIN_CFG || {};
-  var KEY = CFG.id + '-admin-brouillon', FACEID_KEY = CFG.id + '-faceid-ici';
+  var KEY = CFG.id + '-admin-brouillon', FACEID_KEY = CFG.id + '-faceid-ici', DEMO_KEY = CFG.id + '-admin-demo-publie';
+  if (DEMO) {
+    var bandeau = document.createElement('p');
+    bandeau.className = 'demo';
+    bandeau.textContent = 'Démo : essayez tout, rien n\'est publié pour de vrai. Code : 123456';
+    document.body.insertBefore(bandeau, document.body.firstChild);
+  }
   var SECTIONS = CFG.sections || [];
   var PRIX = CFG.prix !== false, SAISONS = !!CFG.saisons, ELEMENT = CFG.element || 'boisson';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -23,7 +32,7 @@
 
   /* ---------- Chargement ---------- */
   function lire(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function charger() { return lire('../api/contenu').catch(function () { return lire('../contenu.json'); }).then(function (c) {
+  function charger() { return (DEMO ? demoLire() : lire('../api/contenu')).catch(function () { return lire('../contenu.json'); }).then(function (c) {
     publie = c;
     var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     b = saved && saved.base === JSON.stringify(c) ? saved.data : clone(c); // brouillon gardé s'il part de la version en ligne
@@ -33,7 +42,11 @@
   }).catch(function () { $('#status').textContent = 'Erreur'; toast('Impossible de charger le contenu du site.', true); }); }
 
   // on n'affiche rien tant que la connexion n'est pas vérifiée par le serveur
+  function demoLire() {
+    return new Promise(function (ok, ko) { var c = null; try { c = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch (e) {} if (c) ok(c); else ko(new Error('vide')); });
+  }
   var faceIdConnu = false;
+  if (DEMO) setTimeout(function () { askLogin(''); }, 0); else
   fetch(AUTH, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
     return r.json().catch(function () { return {}; }).then(function (d) {
       faceIdConnu = !!d.faceId;
@@ -269,6 +282,15 @@
 
   $('#publish').addEventListener('click', function () {
     var btn = this; btn.disabled = true; btn.textContent = 'Publication…';
+    if (DEMO) {
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify(propre())); } catch (e) {}
+      setTimeout(function () {
+        publie = propre(); b = clone(publie); try { localStorage.removeItem(KEY); } catch (e) {}
+        $('#check').close(); renderAll(); toast('Démo : « publié » dans ce téléphone seulement. Le vrai site ne change pas.');
+        btn.disabled = false; btn.textContent = 'Publier maintenant';
+      }, 600);
+      return;
+    }
     fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contenu: propre() }) })
       .then(function (r) {
         if (r.status === 401) { $('#check').close(); askLogin('Session terminée : reconnectez-vous. Vos modifications sont gardées.'); throw new Error('auth'); }
@@ -284,11 +306,15 @@
   });
 
   /* ---------- Connexion : code reçu par e-mail (connecté 30 jours), et en bonus Face ID ---------- */
-  var WA = window.SimpleWebAuthnBrowser, faceIdPossible = !!(WA && WA.browserSupportsWebAuthn && WA.browserSupportsWebAuthn());
+  var WA = window.SimpleWebAuthnBrowser, faceIdPossible = !DEMO && !!(WA && WA.browserSupportsWebAuthn && WA.browserSupportsWebAuthn());
   var EMAIL_KEY = CFG.id + '-admin-email';
   function etape(id) { ['l-faceid', 'l-email', 'l-code'].forEach(function (x) { $('#' + x).hidden = x !== id; }); }
   function erreur(msg) { $('#login-err').textContent = msg || ''; }
   function post(data) {
+    if (DEMO) return new Promise(function (ok) { setTimeout(function () {
+      if (data.action === 'verifier') ok(data.code === '123456' ? { _ok: true } : { _ok: false, erreur: 'Code incorrect. (Démo : le code est 123456)' });
+      else ok({ _ok: true });
+    }, 500); });
     return fetch(AUTH, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._ok = r.ok; return d; }); });
   }
@@ -327,7 +353,7 @@
     post({ action: 'code', email: email }).then(function (d) {
       if (!d._ok) throw new Error(d.erreur || 'Réessayez.');
       try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
-      $('#code-pour').textContent = 'Code envoyé à ' + email + '. Regardez vos e-mails (et les indésirables).';
+      $('#code-pour').textContent = DEMO ? 'Démo : aucun e-mail n\'est envoyé. Tapez 123456.' : 'Code envoyé à ' + email + '. Regardez vos e-mails (et les indésirables).';
       $('#code').value = ''; etape('l-code'); $('#code').focus();
     }).catch(function (e) { erreur(e.message || 'Pas de connexion internet ?'); }).then(function () { occupe(btn); });
   }
@@ -364,6 +390,7 @@
   });
   $('#b-plus-tard').addEventListener('click', function () { try { localStorage.setItem(FACEID_KEY, 'plus-tard'); } catch (e) {} });
   $('#logout').addEventListener('click', function () {
+    if (DEMO) { location.reload(); return; }
     fetch(AUTH, { method: 'DELETE', credentials: 'same-origin' }).then(function () { location.reload(); });
   });
 })();
