@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>La roue des boissons · Büse (prototype)</title>
+<meta name="theme-color" content="#B79BDB">
+<link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<style>
+:root{--black:#111;--white:#fff;--pink:#F2A7C3;--red:#D60F17;--bg:#B79BDB;
+  --display:"Lilita One",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace;--body:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--body);color:var(--black);background:var(--bg);transition:background-color .9s cubic-bezier(.65,0,.35,1);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.stage{position:relative;height:100svh;min-height:600px;overflow:hidden;touch-action:pan-y;user-select:none}
+.top{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,40px)}
+.top img{height:34px;width:auto}
+.top a.back{font-family:var(--mono);font-size:.8rem;font-weight:700;text-decoration:none;background:rgba(255,255,255,.7);padding:10px 14px;border-radius:999px}
+
+/* Mot géant derrière */
+.mot{position:absolute;left:0;right:0;top:clamp(84px,13vh,130px);display:grid;place-items:center;overflow:hidden;pointer-events:none;z-index:1}
+.mot span{grid-area:1/1;font-family:var(--display);font-size:clamp(5.5rem,24vw,22rem);line-height:.9;letter-spacing:-.01em;text-transform:uppercase;color:rgba(255,255,255,.55);white-space:nowrap;padding-top:.08em}
+
+/* La roue : les gobelets sont posés sur un grand cercle dont le centre est sous l'écran */
+.roue{position:absolute;left:50%;width:var(--d);height:var(--d);top:var(--y);margin-left:calc(var(--d) * -.5);z-index:2;--d:210vw;--y:30%}
+.gob{position:absolute;left:50%;top:0;width:var(--g);margin-left:calc(var(--g) * -.5);transform-origin:50% calc(var(--d) * .5);--g:clamp(150px,30vmin,300px)}
+.gob svg{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 26px rgba(0,0,0,.22))}
+
+/* Infos */
+.info{position:absolute;pointer-events:none;left:clamp(16px,4vw,48px);right:clamp(16px,4vw,48px);bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px}
+.info h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3.4rem);line-height:.95;text-transform:uppercase}
+.info p{font-family:var(--mono);font-size:.85rem;margin-top:8px;max-width:30ch;min-height:1.4em}
+.prix{display:inline-block;margin-top:12px;font-family:var(--display);font-size:1.5rem;background:var(--black);color:var(--white);padding:6px 14px 4px;border-radius:999px}
+.nav{pointer-events:auto;display:flex;align-items:center;gap:10px}
+.nav button{width:56px;height:56px;border-radius:50%;border:2px solid var(--black);background:transparent;color:var(--black);display:grid;place-items:center;cursor:pointer;transition:background-color .25s,color .25s,transform .2s}
+.nav button:hover{background:var(--black);color:var(--white)}
+.nav button:active{transform:scale(.94)}
+.nav svg{width:22px;height:22px}
+.compte{font-family:var(--mono);font-size:.85rem;font-weight:700;min-width:5ch;text-align:center}
+.proto{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:5;font-family:var(--mono);font-size:.7rem;background:var(--black);color:var(--white);padding:4px 10px;border-radius:999px}
+@media (min-width:900px){
+  .roue{--d:min(118vw,1700px);--y:31%}
+  .gob{--g:clamp(190px,30vh,300px)}
+  .info{top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:minmax(0,28ch) 1fr;align-items:center}
+  .nav{justify-self:end}
+}
+@media (max-width:600px){.info{grid-template-columns:1fr}.nav{justify-content:space-between}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-roledescription="carrousel" aria-label="Les boissons signature de Büse">
+  <header class="top">
+    <img src="../img/logo-rouge.webp" alt="Büse" width="1028" height="479">
+    <a class="back" href="../">← Le site</a>
+  </header>
+  <span class="proto">Prototype</span>
+  <div class="mot" aria-hidden="true"></div>
+  <div class="roue" id="roue" aria-hidden="true"></div>
+  <div class="info">
+    <div aria-live="polite">
+      <h1 id="nom"></h1>
+      <p id="desc"></p>
+      <span class="prix" id="prix"></span>
+    </div>
+    <div class="nav">
+      <button type="button" id="prec" aria-label="Boisson précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="compte" id="compte"></span>
+      <button type="button" id="suiv" aria-label="Boisson suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+</main>
+
+<script src="../vendor/gsap.min.js?v=1"></script>
+<script>
+/* Carte d'hiver de Büse (noms et prix de la carte ; descriptions seulement quand on les connaît) */
+var BOISSONS = [
+  { mot: 'Ube', nom: 'Ube coco latte', desc: 'Ube et lait de coco.', prix: '6,00 €', fond: '#B79BDB', manchon: '#7B55B0' },
+  { mot: 'Matcha', nom: 'Matcha coco vanille', desc: '', prix: '6,00 €', fond: '#9DBA6A', manchon: '#4F6E2A' },
+  { mot: 'Tahini', nom: 'Honey tahini latte', desc: 'Espresso, lait, tahini, miel, cannelle.', prix: '6,00 €', fond: '#E6B04A', manchon: '#9A6A0E' },
+  { mot: 'Bonbon', nom: 'Bonbon latte', desc: 'Espresso, lait concentré sucré.', prix: '6,00 €', fond: '#F2A7C3', manchon: '#D14E86' },
+  { mot: 'Caramel', nom: 'Salted caramel latte', desc: '', prix: '5,50 €', fond: '#D9955A', manchon: '#8A4B24' },
+  { mot: 'Peanut', nom: 'Peanut latte', desc: '', prix: '6,00 €', fond: '#C9A27E', manchon: '#6B4426' }
+];
+function gobelet(b) {
+  return '<svg viewBox="0 0 120 170" aria-hidden="true">'
+    + '<path d="M20 34h80l-9 128a6 6 0 0 1-6 5H35a6 6 0 0 1-6-5z" fill="#fff"/>'                 // gobelet
+    + '<path d="M24 76h72l-3.6 50H27.6z" fill="' + b.manchon + '"/>'                                // manchon
+    + '<text x="60" y="110" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="#fff">BÜSE</text>'
+    + '<path d="M30 40l6 118" stroke="rgba(0,0,0,.06)" stroke-width="6" stroke-linecap="round"/>'  // reflet
+    + '<rect x="12" y="22" width="96" height="14" rx="5" fill="#111"/>'                              // couvercle
+    + '<path d="M22 22c2-10 10-14 38-14s36 4 38 14z" fill="#111"/>'
+    + '<rect x="50" y="6" width="20" height="6" rx="3" fill="#111"/>'
+    + '</svg>';
+}
+(function () {
+  var reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var roue = document.getElementById('roue'), mot = document.querySelector('.mot');
+  var N = BOISSONS.length, PAS = 360 / N, i = 0, angle = 0, enCours = false, auto = null;
+  BOISSONS.forEach(function (b, k) {
+    var g = document.createElement('div'); g.className = 'gob'; g.style.transform = 'rotate(' + (k * PAS) + 'deg)'; g.innerHTML = gobelet(b); roue.appendChild(g);
+  });
+  function infos(b) {
+    document.getElementById('nom').textContent = b.nom;
+    document.getElementById('desc').textContent = b.desc;
+    document.getElementById('prix').textContent = b.prix;
+    document.getElementById('compte').textContent = (i + 1) + ' / ' + N;
+    document.body.style.backgroundColor = b.fond;
+    document.querySelector('meta[name=theme-color]').content = b.fond;
+  }
+  function nouveauMot(b, sens) {
+    var s = document.createElement('span'); s.textContent = b.mot; mot.appendChild(s);
+    var anciens = [].slice.call(mot.children, 0, -1);
+    if (reduit || !window.gsap) { anciens.forEach(function (a) { a.remove(); }); return; }
+    gsap.fromTo(s, { yPercent: 100 * sens, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .9, ease: 'power3.out' });
+    anciens.forEach(function (a) { gsap.to(a, { yPercent: -100 * sens, opacity: 0, duration: .7, ease: 'power3.in', onComplete: function () { a.remove(); } }); });
+  }
+  function aller(sens) {
+    if (enCours) return;
+    i = (i + sens + N) % N; angle -= sens * PAS;
+    var b = BOISSONS[i]; infos(b); nouveauMot(b, sens);
+    if (reduit || !window.gsap) { roue.style.transform = 'rotate(' + angle + 'deg)'; return; }
+    enCours = true;
+    gsap.to(roue, { rotation: angle, duration: 1.1, ease: 'power3.inOut', onComplete: function () { enCours = false; } });
+  }
+  function stopAuto() { clearInterval(auto); auto = null; }
+  document.getElementById('suiv').addEventListener('click', function () { stopAuto(); aller(1); });
+  document.getElementById('prec').addEventListener('click', function () { stopAuto(); aller(-1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { stopAuto(); aller(1); } if (e.key === 'ArrowLeft') { stopAuto(); aller(-1); } });
+  // glisser au doigt
+  var x0 = null, stage = document.getElementById('stage');
+  stage.addEventListener('pointerdown', function (e) { if (!e.target.closest('button,a')) x0 = e.clientX; });
+  stage.addEventListener('pointerup', function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { stopAuto(); aller(dx < 0 ? 1 : -1); } });
+  // départ
+  infos(BOISSONS[0]); var s = document.createElement('span'); s.textContent = BOISSONS[0].mot; mot.appendChild(s);
+  if (!reduit) auto = setInterval(function () { if (!document.hidden) aller(1); }, 3600);
+})();
+</script>
+</body>
+</html>
