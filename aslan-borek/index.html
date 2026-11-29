@@ -93,9 +93,9 @@
  ]
 }
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=30">
+<link rel="stylesheet" href="fonts/fonts.css?v=31">
 <link rel="preload" href="fonts/bricolagegrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="vendor/lenis.css?v=30">
+<link rel="stylesheet" href="vendor/lenis.css?v=31">
 <script>
 document.documentElement.classList.add('js');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -201,8 +201,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem)
 .truck-photos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .truck-photos img,.truck-photos video{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
 .truck-video{height:100%}
-.truck-photos > :first-child{grid-row:span 2;aspect-ratio:2/3}
-.truck-photos img:not(:first-child){aspect-ratio:4/3}
+.truck-photos > *{aspect-ratio:2/3}
 .find{margin-top:28px;padding:24px;border:2px solid var(--red);border-radius:16px;background:var(--flour)}
 .find b{display:block;font-family:var(--display);font-size:1.2rem}
 @media (max-width:860px){.truck{grid-template-columns:1fr}}
@@ -310,11 +309,11 @@ html:not(.anim) .marquee-track span[aria-hidden]{display:none}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .has-cursor .cursor,.has-cursor .cursor-label{display:block}
 }
-.truck-photos img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.truck-photos img{transition:scale .5s cubic-bezier(.2,.8,.2,1)} /* « scale » et pas « transform » : GSAP anime transform à l'apparition */
 .has-cursor .btn,.has-cursor .call{transition:background-color .2s,color .2s}
 .has-cursor .btn:hover,.has-cursor .call:hover{transform:none}
 .has-cursor,.has-cursor a,.has-cursor button{cursor:none}
-@media (hover:hover){.truck-photos img:hover{transform:scale(1.03)}}
+@media (hover:hover){.truck-photos img:hover{scale:1.03}}
 
 
 
@@ -430,6 +429,17 @@ main{overflow-x:hidden;overflow-x:clip}
 .btn-find-line{border:2px solid var(--tile);color:var(--tile)}
 .btn-find-line:hover{background:var(--tile);color:var(--flour)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Bandeau des références (festivals, salles, écoles) : penché dans l'autre sens que le bandeau du haut */
+.refs{padding:clamp(56px,8vw,96px) 0 clamp(64px,9vw,110px);overflow:hidden}
+.refs h2{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1;letter-spacing:-.02em;color:var(--tile);margin-bottom:28px}
+.refs-bande{background:var(--tile);color:var(--flour);transform:rotate(1.5deg);width:106%;margin-inline:-3%;padding:18px 0;box-shadow:0 10px 24px rgba(18,29,56,.18)}
+.refs-track{display:flex;width:max-content;animation:refs-defile 45s linear infinite}
+.refs-track > div{display:flex}
+.refs-track span{display:flex;align-items:center;gap:36px;padding-right:36px;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.2rem,2.6vw,1.8rem);white-space:nowrap}
+.refs-track span::after{content:"★";color:var(--gold);font-size:.8em}
+.refs-bande:hover .refs-track{animation-play-state:paused}
+@keyframes refs-defile{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.refs-track{animation:none;width:auto;flex-wrap:wrap}.refs-track > div:last-child{display:none}.refs-track > div{flex-wrap:wrap;justify-content:center;row-gap:8px}}
 /* La tournée du lion : liste éditoriale, une ligne par place, la carte s'ouvre dans la ligne */
 .tournee{margin-top:clamp(56px,8vw,96px)}
 .tournee-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;margin-bottom:clamp(24px,4vw,44px)}
@@ -526,7 +536,7 @@ footer a{display:inline-block;padding-block:12px}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img src="img/logo.webp?v=30" alt="Aslan Börek, spécialités turques" width="260" height="120" style="height:44px;width:auto"></a>
+    <a class="brand" href="#"><img src="img/logo.webp?v=31" alt="Aslan Börek, spécialités turques" width="260" height="120" style="height:44px;width:auto"></a>
     <nav aria-label="Navigation principale">
       <a href="#carte">La carte</a>
       <a href="#camion">Où est le camion</a>
@@ -539,7 +549,7 @@ footer a{display:inline-block;padding-block:12px}
 
 <main>
   <section class="affiche" aria-label="Aslan Börek, spécialités turques">
-    <img class="affiche-lion" src="img/lion-sticker.webp?v=30" alt="" width="502" height="479">
+    <img class="affiche-lion" src="img/lion-sticker.webp?v=31" alt="" width="502" height="479">
     <div class="affiche-badge" aria-hidden="true">
       <svg viewBox="0 0 200 200"><defs><path id="cercle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
         <circle cx="100" cy="100" r="98"/><text><textPath href="#cercle">PÂTE À PAIN FAITE MAISON ★ FAIT MAIN ★ </textPath></text>
@@ -559,11 +569,11 @@ footer a{display:inline-block;padding-block:12px}
   <section class="hero scrub" style="padding:0">
     <div class="hero-photo">
       <picture>
-        <source media="(orientation: portrait)" srcset="img/hero-poster-m.jpg?v=30">
-        <img src="img/hero-poster.jpg?v=30" alt="Une main gantée dépose de la roquette fraîche sur un börek doré, servi sur une ardoise" width="1280" height="720" loading="lazy">
+        <source media="(orientation: portrait)" srcset="img/hero-poster-m.jpg?v=31">
+        <img src="img/hero-poster.jpg?v=31" alt="Une main gantée dépose de la roquette fraîche sur un börek doré, servi sur une ardoise" width="1280" height="720" loading="lazy">
       </picture>
       <span class="ia">Vidéo animée par IA</span>
-      <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true" data-src="video/hero.mp4?v=30" data-src-m="video/hero-m.mp4?v=30"></video>
+      <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true" data-src="video/hero.mp4?v=31" data-src-m="video/hero-m.mp4?v=31"></video>
       <div class="scrub-shade"></div>
       <p class="video-cap">En direct de la plaque.</p>
     </div>
@@ -578,19 +588,19 @@ footer a{display:inline-block;padding-block:12px}
       <div class="steps">
         <div class="step reveal"><figure>
           <span class="ia" aria-hidden="true">Animé par IA</span>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=30" data-src="video/etape-1.mp4?v=30" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-1-poster.jpg?v=31" data-src="video/etape-1.mp4?v=31" width="576" height="720" role="img" aria-label="Le chef dépose épinards frais et féta sur une pâte fine"></video>
           <figcaption data-texte="etape-1-titre">On garnit.</figcaption></figure>
           <p data-texte="etape-1-texte">Épinards frais et féta, posés à la main sur la pâte étalée fine.</p>
         </div>
         <div class="step reveal"><figure>
           <span class="ia" aria-hidden="true">Animé par IA</span>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=30" data-src="video/etape-2.mp4?v=30" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-2-poster.jpg?v=31" data-src="video/etape-2.mp4?v=31" width="576" height="720" role="img" aria-label="Une main gantée parsème du fromage sur des champignons"></video>
           <figcaption data-texte="etape-2-titre">On parsème.</figcaption></figure>
           <p data-texte="etape-2-texte">Féta, oignons, persil, épices et votre garniture.</p>
         </div>
         <div class="step reveal"><figure>
           <span class="ia" aria-hidden="true">Animé par IA</span>
-          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=30" data-src="video/etape-3.mp4?v=30" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
+          <video class="auto-video" muted playsinline loop preload="none" poster="img/etape-3-poster.jpg?v=31" data-src="video/etape-3.mp4?v=31" width="576" height="720" role="img" aria-label="Börek aux épinards plié et doré, servi sur une ardoise"></video>
           <figcaption data-texte="etape-3-titre">On dore.</figcaption></figure>
           <p data-texte="etape-3-texte">Sur la plaque, au beurre salé. Plié, servi chaud.</p>
         </div>
@@ -601,7 +611,7 @@ footer a{display:inline-block;padding-block:12px}
 
   <section id="carte" class="menu">
     <div class="wrap">
-      <img class="float-borek float-lion" src="img/lion-sticker.webp?v=30" alt="" width="502" height="479" loading="lazy">
+      <img class="float-borek float-lion" src="img/lion-sticker.webp?v=31" alt="" width="502" height="479" loading="lazy">
       <p class="lion-bubble" aria-hidden="true">Moi&nbsp;? Chèvre-miel, toujours.</p>
       <h2 class="reveal"><span data-compte>Onze</span> façons de craquer.</h2>
       <p class="lead reveal" data-texte="carte-intro">Végé ou viande, garni à la commande. Prix affichés au camion&nbsp;: ils varient selon le marché.</p>
@@ -618,7 +628,7 @@ footer a{display:inline-block;padding-block:12px}
         <div data-liste="viande">
           <h3>Viandes</h3>
           <div class="dish reveal"><b>Bœuf</b><span class="tag viande">Viande</span><small>Bœuf, féta, oignons, persil, épices et beurre salé</small></div>
-          <div class="dish reveal" data-img="img/lahmacun-poster.jpg?v=30" data-video="video/lahmacun.mp4?v=30"><b>Lahmacun</b><span class="tag viande">Viande</span><small>Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé</small></div>
+          <div class="dish reveal" data-img="img/lahmacun-poster.jpg?v=31" data-video="video/lahmacun.mp4?v=31"><b>Lahmacun</b><span class="tag viande">Viande</span><small>Bœuf, ail, tomate, poivrons rouges, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Poulet</b><span class="tag viande">Viande</span><small>Poulet, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Poulet-courgette</b><span class="tag viande">Viande</span><small>Poulet, courgette, féta, oignons, persil, épices et beurre salé</small></div>
           <div class="dish reveal"><b>Mix 3 ingrédients</b><small>Au choix dans la carte, avec oignons, persil, fromage, épices et beurre salé</small></div>
@@ -630,8 +640,8 @@ footer a{display:inline-block;padding-block:12px}
   </section>
 
   <section class="relief" aria-label="Garni à la minute">
-    <div class="relief-media" data-img="img/borek-roquette.jpg?v=30" data-depth="img/roquette-profondeur.jpg?v=30">
-      <img src="img/borek-roquette.jpg?v=30" alt="Une main gantée laisse tomber de la roquette fraîche sur un börek doré" width="1024" height="682" loading="lazy">
+    <div class="relief-media" data-img="img/borek-roquette.jpg?v=31" data-depth="img/roquette-profondeur.jpg?v=31">
+      <img src="img/borek-roquette.jpg?v=31" alt="Une main gantée laisse tomber de la roquette fraîche sur un börek doré" width="1024" height="682" loading="lazy">
       <div class="relief-shade"></div>
     </div>
     <div class="wrap relief-text">
@@ -644,9 +654,8 @@ footer a{display:inline-block;padding-block:12px}
     <div class="wrap truck">
       <div class="truck-photos reveal">
         <div class="truck-video"><span class="ia" aria-hidden="true">Animé par IA</span>
-        <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=30" data-src="video/camion.mp4?v=30" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video></div>
-        <img data-photo="camion-1" src="img/camion-marche.webp?v=30" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
-        <img data-photo="camion-2" src="img/camion-profil.webp?v=30" alt="Le comptoir éclairé du camion" loading="lazy" width="800" height="600">
+        <video class="auto-video" muted playsinline loop preload="none" poster="img/camion-poster.jpg?v=31" data-src="video/camion.mp4?v=31" width="720" height="1280" role="img" aria-label="Le camion Type H blanc d'Aslan Börek vu de face, ses phares s'allument"></video></div>
+        <img data-photo="camion-1" src="img/camion-marche.webp?v=31" alt="Le camion ouvert sur un marché avec tables et chaises" loading="lazy" width="700" height="933">
       </div>
       <div>
       <h2 class="reveal" data-texte="camion-titre">Cherchez le lion rouge.</h2>
@@ -688,10 +697,16 @@ footer a{display:inline-block;padding-block:12px}
         <p class="contact-links">Ou appelez directement <a href="tel:+33767444974">Arnaud</a> · <a href="tel:+33767587809">Damla</a> · <a href="mailto:aslan.borek.bxl@gmail.com?subject=Demande%20traiteur">par e-mail</a></p>
       </div>
       <div>
-      <img data-photo="evenements" src="img/traiteur-table.webp?v=30" alt="Le camion Citroën Type H blanc installé dans une salle, devant une table dressée « Bon appétit »" loading="lazy" width="1000" height="750">
-        <img class="truck-cut" src="img/camion-detoure.webp?v=30" alt="" width="766" height="767" loading="lazy">
+      <img data-photo="evenements" src="img/traiteur-table.webp?v=31" alt="Le camion Citroën Type H blanc installé dans une salle, devant une table dressée « Bon appétit »" loading="lazy" width="1000" height="750">
+        <img class="truck-cut" src="img/camion-detoure.webp?v=31" alt="" width="766" height="767" loading="lazy">
       </div>
     </div>
+  </section>
+  <section class="refs" aria-labelledby="refs-titre">
+    <h2 id="refs-titre" class="wrap">Ils nous ont fait confiance</h2>
+    <!-- Liste donnée par Arnaud (novembre 2026) -->
+    <ul class="sr-only"><li>Hangar Bruxelles</li><li>Festival Art Rock</li><li>Fête de la Musique Bruxelles</li><li>La Friche Gourmande</li><li>Water Lantern Festival</li><li>Festival du Chant de Marin</li><li>Hellfest</li><li>Festival Bobital</li><li>Brussels Food Festival</li><li>British School of Brussels</li></ul>
+    <div class="refs-bande" aria-hidden="true"><div class="refs-track"><div><span>Hangar Bruxelles</span><span>Festival Art Rock</span><span>Fête de la Musique Bruxelles</span><span>La Friche Gourmande</span><span>Water Lantern Festival</span><span>Festival du Chant de Marin</span><span>Hellfest</span><span>Festival Bobital</span><span>Brussels Food Festival</span><span>British School of Brussels</span></div><div><span>Hangar Bruxelles</span><span>Festival Art Rock</span><span>Fête de la Musique Bruxelles</span><span>La Friche Gourmande</span><span>Water Lantern Festival</span><span>Festival du Chant de Marin</span><span>Hellfest</span><span>Festival Bobital</span><span>Brussels Food Festival</span><span>British School of Brussels</span></div></div></div>
   </section>
   <section id="instagram" class="insta" hidden>
     <div class="wrap">
@@ -724,15 +739,15 @@ footer a{display:inline-block;padding-block:12px}
 </footer>
 
 <nav class="mobile-call" aria-label="Raccourcis"><a href="#camion">Où est le camion&nbsp;?</a><a href="tel:+33767444974">Appeler</a></nav>
-<script src="vendor/gsap.min.js?v=30" defer></script>
-<script src="vendor/ScrollTrigger.min.js?v=30" defer></script>
-<script src="vendor/SplitText.min.js?v=30" defer></script>
-<script src="vendor/lenis.min.js?v=30" defer></script>
-<script src="contenu.js?v=30" defer></script>
-<script src="animations.js?v=30" defer></script>
-<script src="hero-video.js?v=30" defer></script>
-<script src="effects.js?v=30" defer></script>
-<script src="consent.js?v=30" defer></script>
-<script src="depth3d.js?v=30" defer></script>
+<script src="vendor/gsap.min.js?v=31" defer></script>
+<script src="vendor/ScrollTrigger.min.js?v=31" defer></script>
+<script src="vendor/SplitText.min.js?v=31" defer></script>
+<script src="vendor/lenis.min.js?v=31" defer></script>
+<script src="contenu.js?v=31" defer></script>
+<script src="animations.js?v=31" defer></script>
+<script src="hero-video.js?v=31" defer></script>
+<script src="effects.js?v=31" defer></script>
+<script src="consent.js?v=31" defer></script>
+<script src="depth3d.js?v=31" defer></script>
 </body>
 </html>

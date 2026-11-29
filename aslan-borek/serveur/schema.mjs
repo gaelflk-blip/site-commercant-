@@ -4,7 +4,7 @@ import { texte, liste, IG } from './securite.mjs';
 import { photos, textes, bibliotheque } from './securite.mjs';
 
 // emplacements de photos et textes que le commerçant peut changer (mêmes noms que data-photo / data-texte dans la page)
-export const PHOTOS = ["camion-1", "camion-2", "evenements"];
+export const PHOTOS = ["camion-1", "evenements"];
 export const TEXTES = {"accroche": 200, "etapes-titre": 40, "etapes-intro": 280, "etape-1-titre": 30, "etape-1-texte": 120, "etape-2-titre": 30, "etape-2-texte": 120, "etape-3-titre": 30, "etape-3-texte": 120, "carte-intro": 240, "relief-titre": 40, "relief-texte": 180, "camion-titre": 40, "camion-intro": 280, "evenements-titre": 40, "evenements-intro": 240};
 
 export function verifierContenu(c) {

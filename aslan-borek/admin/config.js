@@ -6,7 +6,7 @@ window.ADMIN_CFG = {
   element: 'garniture',
   carteSelecteur: '#carte .menu-grid',
   // emplacements modifiables dans les onglets Photos et Textes (mêmes noms que data-photo / data-texte dans la page)
-  photos: { 'camion-1': 'Le camion, grande photo', 'camion-2': 'Le camion, petite photo', evenements: 'Traiteur, photo de la salle' },
+  photos: { 'camion-1': 'Le camion, photo', evenements: 'Traiteur, photo de la salle' },
   textes: {
     accroche: { label: 'Phrase sur l\'affiche rouge', max: 200 },
     'etapes-titre': { label: 'Titre des étapes', max: 40 },
