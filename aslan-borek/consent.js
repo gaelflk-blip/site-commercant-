@@ -31,36 +31,47 @@
   if (box && MARCHES.length) {
     box.hidden = false;
     var ul = box.querySelector('ul');
+    var FLECHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     MARCHES.forEach(function (m, i) {
       var li = document.createElement('li');
-      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'carreau map-btn'; bt.dataset.i = i; bt.setAttribute('aria-pressed', 'false');
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ligne map-btn'; bt.dataset.i = i; bt.setAttribute('aria-expanded', 'false');
       var mm = /^(place\s+(?:des\s+|du\s+|de\s+la\s+|de\s+l'|d')?)(.+)$/i.exec(m.nom);
-      var haut = document.createElement('span');
-      if (mm) { var pl = document.createElement('span'); pl.className = 'c-place'; pl.textContent = mm[1].trim(); haut.appendChild(pl); }
-      var nom = document.createElement('span'); nom.className = 'c-nom'; nom.textContent = mm ? mm[2] : m.nom; haut.appendChild(nom);
-      var bas = document.createElement('span');
-      if (m.quand) { var h = document.createElement('span'); h.className = 'c-heure'; h.textContent = m.quand; bas.appendChild(h); }
+      var nom = document.createElement('span'); nom.className = 'l-nom';
+      if (mm) { var pl = document.createElement('span'); pl.className = 'l-place'; pl.textContent = mm[1].trim(); nom.appendChild(pl); }
+      nom.appendChild(document.createTextNode(mm ? mm[2] : m.nom));
+      var info = document.createElement('span'); info.className = 'l-info';
+      if (m.quand) { var h = document.createElement('span'); h.className = 'l-heure'; h.textContent = m.quand; info.appendChild(h); }
       var cp = /\b(\d{4}\s+[^,]+)$/.exec(m.adresse || '');
-      if (cp) { var co = document.createElement('span'); co.className = 'c-commune'; co.textContent = cp[1]; bas.appendChild(co); }
-      var vo = document.createElement('span'); vo.className = 'c-voir'; vo.textContent = 'Voir sur la carte'; bas.appendChild(vo);
-      bt.append(haut, bas);
+      if (cp) { var co = document.createElement('span'); co.className = 'l-commune'; co.textContent = cp[1]; info.appendChild(co); }
+      var fl = document.createElement('span'); fl.className = 'l-fleche'; fl.innerHTML = FLECHE; // icône fixe, pas de contenu externe
+      var sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = ' : voir sur la carte';
+      bt.append(nom, info, fl, sr);
       li.appendChild(bt);
       ul.appendChild(li);
     });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.map-btn'); if (!b) return;
-      if (get() !== 'yes') { openBanner(); return; }
-      showMap(+b.dataset.i, true);
+      if (b.getAttribute('aria-expanded') === 'true') { fermer(); return; }
+      if (get() !== 'yes') { attente = +b.dataset.i; openBanner(); return; }
+      showMap(+b.dataset.i);
     });
   }
-  function showMap(i, voir) {
+  var attente = null;
+  function fermer() {
+    var frame = box.querySelector('.map-frame'); frame.hidden = true; frame.textContent = '';
+    box.querySelectorAll('.map-btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  function showMap(i) {
     var frame = box.querySelector('.map-frame');
+    var bt = box.querySelector('.map-btn[data-i="' + i + '"]');
+    box.querySelectorAll('.map-btn').forEach(function (b) { b.setAttribute('aria-expanded', String(b === bt)); });
+    bt.parentNode.appendChild(frame); // la carte s'ouvre sous la place choisie
     frame.hidden = false;
     frame.textContent = '';
-    box.querySelectorAll('.map-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.i === i)); });
-    var f = document.createElement('iframe'); f.title = 'Carte : ' + MARCHES[i].nom; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
+    var f = document.createElement('iframe'); f.title = 'Carte : ' + MARCHES[i].nom; f.referrerPolicy = 'no-referrer-when-downgrade';
     f.src = 'https://www.google.com/maps?q=' + encodeURIComponent(MARCHES[i].adresse || MARCHES[i].nom) + '&output=embed'; frame.appendChild(f);
-    if (voir) frame.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    var r = bt.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight * 0.45) window.scrollBy({ top: r.top - 90, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function loadEmbeds() {
@@ -69,7 +80,7 @@
       document.body.appendChild(s);
       insta.querySelector('.insta-consent').hidden = true;
     }
-    if (MARCHES.length) showMap(0);
+    if (MARCHES.length && attente !== null) { showMap(attente); attente = null; } // la place touchée avant d'accepter s'ouvre
   }
 
   /* Bannière */
