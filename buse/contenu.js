@@ -54,6 +54,7 @@
     var k = c.carte || {};
     remplir('coffee', k.coffee); remplir('sans_cafe', k.sans_cafe); remplir('specials', k.specials);
     remplir('hiver', k.hiver); remplir('options', k.options, true);
+    if (window.roueMaj) window.roueMaj(c); // la roue des boissons suit les prix et la disponibilité
 
     // annonce du moment (ex. « Fermé ce week-end »)
     var a = document.getElementById('annonce');

@@ -99,7 +99,6 @@
       });
 
       /* ---------- 4. La carte : la feuille se pose, les lignes s'écrivent ---------- */
-      gsap.from('.sig .cup', { y: 40, rotation: -20, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.signatures', start: 'top 80%' } });
       gsap.from('.paper', { rotation: -3, y: 80, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.paper', start: 'top 85%' } });
       gsap.from('.paper .item', { x: -12, opacity: 0, duration: 0.45, stagger: 0.035, ease: 'power2.out', scrollTrigger: { trigger: '.paper .cols', start: 'top 80%' } });
       gsap.from('.stamp-iced', { scale: 2.4, opacity: 0, rotation: 40, duration: 0.5, ease: 'power4.in', scrollTrigger: { trigger: '.paper', start: 'top 60%' } });
@@ -123,16 +122,6 @@
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
-  }
-
-  /* Cartes boissons sur téléphone : points indicateurs */
-  var row = document.querySelector('.signatures'), dots = document.querySelectorAll('.sig-dots span');
-  if (row && dots.length) {
-    row.addEventListener('scroll', function () {
-      var cards = row.querySelectorAll('.sig'), mid = row.scrollLeft + row.clientWidth / 2, best = 0, dist = 1e9;
-      cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
-      dots.forEach(function (d, i) { d.classList.toggle('on', i === best); });
-    }, { passive: true });
   }
 
   /* Galerie : glisser à la souris sur ordinateur */

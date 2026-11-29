@@ -10,7 +10,7 @@ window.ADMIN_CFG = {
   },
   // emplacements modifiables dans les onglets Photos et Textes (mêmes noms que data-photo / data-texte dans la page)
   photos: {
-    'polaroid-1': 'En haut, photo de gauche', 'polaroid-2': 'En haut, photo de droite', 'carte-boisson': 'Carte de la boisson en photo',
+    'polaroid-1': 'En haut, photo de gauche', 'polaroid-2': 'En haut, photo de droite', 
     'galerie-1': 'Galerie, photo 1', 'galerie-2': 'Galerie, photo 2', 'galerie-3': 'Galerie, photo 3',
     camion: 'Le camion', evenements: 'Événements privés', trouver: 'Nous trouver'
   },

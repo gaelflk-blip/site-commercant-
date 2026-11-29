@@ -414,26 +414,32 @@ html[data-saison="hiver"] .coffee-col .item{break-inside:avoid}
 @keyframes vague{to{background-position:60% 0,0 0}}
 
 
-/* Boissons signature */
-.signatures{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
-.sig{position:relative;border-radius:24px;padding:24px 22px 26px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;color:var(--black);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.sig:hover{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 24px 40px rgba(17,17,17,.18)}
-.sig .tag{position:absolute;top:18px;left:20px;font-family:var(--mono);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.75);padding:5px 10px;border-radius:999px}
-.sig .price{position:absolute;top:16px;right:18px;font-family:var(--display);font-size:1.6rem;text-shadow:0 1px 8px rgba(0,0,0,.15)}
-.sig h3{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:.95;text-transform:uppercase}
-.sig p{font-family:var(--mono);font-size:.82rem;margin-top:8px}
-.sig .cup{position:absolute;top:62px;right:22px;width:34%;transform:rotate(-8deg);filter:drop-shadow(0 14px 18px rgba(0,0,0,.25))}
-.sig.matcha{background:#9DBA6A}
-.sig.ube{background:#B79BDB}
-.sig.tahini{background:#E6B04A}
-.sig.bonbon{background:var(--pink)}
-.sig.photo{color:var(--white);background:#333}
-.sig.photo img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sig.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0) 55%)}
-.sig.photo > *:not(.bg){position:relative;z-index:1}
-.sig.photo .tag{position:absolute;color:var(--black)}
-.sig.photo .price{position:absolute}
-@media (max-width:860px){.signatures{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 8px;scrollbar-width:none}.signatures::-webkit-scrollbar{display:none}.sig{flex:none;width:72vw;scroll-snap-align:center;min-height:340px}}
+/* Boissons signature : la roue (roue.js). Les gobelets sont posés sur un grand cercle qui tourne. */
+.roue-boissons{position:relative;margin-top:44px;border-radius:32px;overflow:hidden;height:clamp(600px,82svh,760px);background:#B79BDB;color:var(--black);transition:background-color .9s cubic-bezier(.65,0,.35,1);touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}
+.rb-mot{position:absolute;left:0;right:0;top:clamp(24px,5%,48px);display:grid;place-items:center;overflow:hidden;pointer-events:none;z-index:1}
+.rb-mot span{grid-area:1/1;font-family:var(--display);font-size:clamp(5rem,20vw,17rem);line-height:.9;text-transform:uppercase;color:rgba(255,255,255,.55);white-space:nowrap;padding-top:.08em}
+.rb-roue{position:absolute;left:50%;width:var(--d);height:var(--d);top:var(--y);margin-left:calc(var(--d) * -.5);z-index:2;--d:210vw;--y:22%}
+.rb-gob{position:absolute;left:50%;top:0;width:var(--g);margin-left:calc(var(--g) * -.5);transform-origin:50% calc(var(--d) * .5);--g:clamp(112px,30vw,170px)}
+.rb-gob svg{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 22px rgba(0,0,0,.22))}
+.rb-info{position:absolute;left:clamp(18px,4vw,48px);right:clamp(18px,4vw,48px);bottom:clamp(18px,3vw,36px);z-index:4;display:grid;grid-template-columns:1fr;gap:16px;pointer-events:none}
+.rb-tags{display:flex;gap:6px;margin-bottom:10px}
+.rb-tags span{font-family:var(--mono);font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.75);padding:5px 10px;border-radius:999px}
+.rb-nom{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3.2rem);line-height:.95;text-transform:uppercase}
+.rb-desc{font-family:var(--mono);font-size:.86rem;line-height:1.5;margin-top:10px;max-width:34ch;min-height:3em}
+.rb-prix{display:inline-block;margin-top:10px;font-family:var(--display);font-size:1.5rem;background:var(--black);color:var(--white);padding:6px 14px 4px;border-radius:999px}
+.rb-prix[hidden]{display:none}
+.rb-nav{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rb-nav button{width:52px;height:52px;border-radius:50%;border:2px solid var(--black);background:transparent;color:var(--black);display:grid;place-items:center;cursor:pointer;transition:background-color .25s,color .25s}
+.rb-nav button:hover{background:var(--black);color:var(--white)}
+.rb-nav svg{width:22px;height:22px}
+.rb-compte{font-family:var(--mono);font-size:.85rem;font-weight:700}
+@media (min-width:900px){
+  .rb-roue{--d:min(118vw,1600px);--y:26%}
+  .rb-gob{--g:clamp(180px,17vw,250px)}
+  .rb-info{top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:minmax(0,32ch) 1fr;align-items:center}
+  .rb-nav{justify-self:end;justify-content:flex-end}
+}
+@media (max-width:640px){.roue-boissons{margin-inline:-8px;border-radius:24px}}
 
 /* Galerie */
 .moments{background:var(--black);color:var(--white)}
@@ -519,11 +525,7 @@ footer a{padding-block:10px}
 .top nav a[aria-current="true"]{color:var(--pink)}
 
 /* Cartes boissons : indicateur sur téléphone */
-.sig-dots{display:none}
 @media (max-width:860px){
-  .sig-dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
-  .sig-dots span{width:8px;height:8px;border-radius:50%;background:#CFC6BA;transition:background-color .2s,transform .2s}
-  .sig-dots span.on{background:var(--red);transform:scale(1.25)}
 }
 
 /* Le camion : une seule photo, en large */
@@ -632,13 +634,23 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
         <p class="lead reveal" data-texte="carte-intro">Le café classique, les boissons sans café pour celles et ceux qui préfèrent, et deux specials maison.</p>
       </div>
 
-      <div class="signatures">
-        <article class="sig photo reveal"><img class="bg" data-photo="carte-boisson" src="img/matcha-latte.webp?v=15" alt="" width="700" height="933" loading="lazy"><span class="tag ete">No beans</span><span class="tag hiver">Winter</span><span class="price ete">5,00 €</span><span class="price hiver">6,00 €</span><h3 class="ete">Matcha<br>latte</h3><h3 class="hiver">Matcha coco<br>vanille</h3><p>Chaud ou glacé.</p></article>
-        <article class="sig ube reveal"><span class="tag ete">No beans</span><span class="tag hiver">Winter</span><span class="price ete">5,50 €</span><span class="price hiver">6,00 €</span><svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><path d="M14 22h72l-8 92H22z" fill="#fff"/><path d="M10 14h80v10H10z" fill="#fff"/><path d="M8 8h84v8H8z" fill="#111"/><path d="M26 50h48l-3 40H29z" fill="none"/><text x="50" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#7B55B0">BÜSE</text></svg><h3 class="ete">Ube<br>latte</h3><h3 class="hiver">Ube coco<br>latte</h3><p class="ete">Sans café.</p><p class="hiver">Ube et lait de coco.</p></article>
-        <article class="sig tahini reveal"><span class="tag">Special</span><span class="price">6,00 €</span><svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><path d="M14 22h72l-8 92H22z" fill="#fff"/><path d="M10 14h80v10H10z" fill="#fff"/><path d="M8 8h84v8H8z" fill="#111"/><path d="M26 50h48l-3 40H29z" fill="none"/><text x="50" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#B67C12">BÜSE</text></svg><h3>Honey<br>tahini</h3><p>Espresso, lait, tahini, miel, cannelle.</p></article>
-        <article class="sig bonbon reveal"><span class="tag">Special</span><span class="price">6,00 €</span><svg class="cup" viewBox="0 0 100 120" aria-hidden="true"><path d="M14 22h72l-8 92H22z" fill="#fff"/><path d="M10 14h80v10H10z" fill="#fff"/><path d="M8 8h84v8H8z" fill="#111"/><path d="M26 50h48l-3 40H29z" fill="none"/><text x="50" y="78" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#D14E86">BÜSE</text></svg><h3>Bonbon<br>latte</h3><p>Espresso, lait concentré sucré.</p></article>
+      <div class="roue-boissons" id="roue-boissons" role="region" aria-roledescription="carrousel" aria-label="Les boissons signature" tabindex="-1">
+        <div class="rb-mot" aria-hidden="true"></div>
+        <div class="rb-roue" aria-hidden="true"></div>
+        <div class="rb-info">
+          <div aria-live="polite">
+            <div class="rb-tags"></div>
+            <h3 class="rb-nom"></h3>
+            <p class="rb-desc"></p>
+            <span class="rb-prix"></span>
+          </div>
+          <div class="rb-nav">
+            <button type="button" class="rb-prec" aria-label="Boisson précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <span class="rb-compte"></span>
+            <button type="button" class="rb-suiv" aria-label="Boisson suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
       </div>
-      <div class="sig-dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
       <div class="paper">
         <div class="stamp-iced" aria-hidden="true">Hot<br>&amp;<br>iced</div>
         <img class="paper-logo" src="img/logo-rouge.webp?v=15" alt="Büse" width="1028" height="479" loading="lazy">
@@ -870,8 +882,9 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
 <script src="vendor/ScrollTrigger.min.js?v=15" defer></script>
 <script src="vendor/SplitText.min.js?v=15" defer></script>
 <script src="vendor/lenis.min.js?v=15" defer></script>
-<script src="contenu.js?v=16" defer></script>
-<script src="buse.js?v=16" defer></script>
+<script src="contenu.js?v=17" defer></script>
+<script src="buse.js?v=17" defer></script>
+<script src="roue.js?v=17" defer></script>
 <script src="evenements.js?v=15" defer></script>
 <script src="consent.js?v=15" defer></script>
 </body>
