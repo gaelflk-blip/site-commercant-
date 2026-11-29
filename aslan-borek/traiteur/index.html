@@ -217,7 +217,7 @@ footer a{color:var(--gold);display:inline-block;padding-block:12px}
           <li class="reveal">Une carte composée avec vous : végétarien, viande ou les deux</li>
           <li class="reveal">Le service assuré par notre équipe</li>
           <li class="reveal">En intérieur comme en extérieur, selon l'accès au lieu</li>
-          <li class="reveal">Pas de minimum d'invités, et on se déplace partout</li>
+          <li class="reveal">À partir de 30 invités, et on se déplace partout</li>
         </ul>
       </div>
     </div>
@@ -256,7 +256,7 @@ footer a{color:var(--gold);display:inline-block;padding-block:12px}
         </div>
         <div class="field">
           <label for="invites">Nombre d'invités</label>
-          <input id="invites" name="invites" type="number" min="1" step="1" inputmode="numeric" placeholder="ex. 80" required>
+          <input id="invites" name="invites" type="number" min="30" step="1" inputmode="numeric" placeholder="30 minimum" required>
         </div>
         <div class="field full">
           <label for="lieu">Lieu <span class="opt">(commune ou adresse)</span></label>
@@ -348,7 +348,7 @@ footer a{color:var(--gold);display:inline-block;padding-block:12px}
     var dv=el('date').value;
     need(el('date'),dv?'Choisissez une date à venir.':'Indiquez la date.',!!dv&&dv>=d.min);
     var n=parseInt(el('invites').value,10);
-    need(el('invites'),el('invites').value?'Indiquez un nombre d\'invités valide.':"Indiquez le nombre d'invités.",n>=1);
+    need(el('invites'),el('invites').value?'À partir de 30 invités.':"Indiquez le nombre d'invités.",n>=30);
     need(el('lieu'),'Indiquez la commune ou l\'adresse.',!!el('lieu').value.trim());
     need(el('nom'),'Indiquez votre nom.',!!el('nom').value.trim());
     var t=el('tel').value.replace(/[^\d]/g,'');
