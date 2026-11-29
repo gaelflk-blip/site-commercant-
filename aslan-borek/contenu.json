@@ -57,27 +57,27 @@
   "marches": [
     {
       "nom": "Place des Chasseurs Ardennais",
-      "quand": "",
+      "quand": "14 h – 20 h 30",
       "adresse": "Place des Chasseurs Ardennais, 1030 Schaerbeek"
     },
     {
       "nom": "Place Dumon",
-      "quand": "",
+      "quand": "8 h 30 – 13 h 30",
       "adresse": "Place Dumon, 1150 Woluwe-Saint-Pierre"
     },
     {
       "nom": "Place Flagey",
-      "quand": "",
+      "quand": "9 h – 14 h 30",
       "adresse": "Place Flagey, 1050 Ixelles"
     },
     {
       "nom": "Place du Luxembourg",
-      "quand": "",
+      "quand": "11 h – 19 h",
       "adresse": "Place du Luxembourg, 1050 Ixelles"
     },
     {
       "nom": "Place du Châtelain",
-      "quand": "",
+      "quand": "11 h – 20 h 30",
       "adresse": "Place du Châtelain, 1050 Ixelles"
     }
   ],
