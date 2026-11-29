@@ -29,14 +29,16 @@ a{color:inherit}
 .mot span{grid-area:1/1;font-family:var(--display);font-size:clamp(5.5rem,24vw,22rem);line-height:.9;letter-spacing:-.01em;text-transform:uppercase;color:rgba(255,255,255,.55);white-space:nowrap;padding-top:.08em}
 
 /* La roue : les gobelets sont posés sur un grand cercle dont le centre est sous l'écran */
-.roue{position:absolute;left:50%;width:var(--d);height:var(--d);top:var(--y);margin-left:calc(var(--d) * -.5);z-index:2;--d:210vw;--y:30%}
-.gob{position:absolute;left:50%;top:0;width:var(--g);margin-left:calc(var(--g) * -.5);transform-origin:50% calc(var(--d) * .5);--g:clamp(150px,30vmin,300px)}
+.roue{position:absolute;left:50%;width:var(--d);height:var(--d);top:var(--y);margin-left:calc(var(--d) * -.5);z-index:2;--d:210vw;--y:27%}
+.gob{position:absolute;left:50%;top:0;width:var(--g);margin-left:calc(var(--g) * -.5);transform-origin:50% calc(var(--d) * .5);--g:clamp(118px,30vmin,300px)}
 .gob svg{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 26px rgba(0,0,0,.22))}
 
 /* Infos */
 .info{position:absolute;pointer-events:none;left:clamp(16px,4vw,48px);right:clamp(16px,4vw,48px);bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px}
 .info h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5vw,3.4rem);line-height:.95;text-transform:uppercase}
-.info p{font-family:var(--mono);font-size:.85rem;margin-top:8px;max-width:30ch;min-height:1.4em}
+.info p{font-family:var(--mono);font-size:.88rem;line-height:1.5;margin-top:10px;max-width:34ch;min-height:4.5em}
+.tags{display:flex;gap:6px;margin-bottom:10px}
+.tags span{font-family:var(--mono);font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.75);padding:5px 10px;border-radius:999px}
 .prix{display:inline-block;margin-top:12px;font-family:var(--display);font-size:1.5rem;background:var(--black);color:var(--white);padding:6px 14px 4px;border-radius:999px}
 .nav{pointer-events:auto;display:flex;align-items:center;gap:10px}
 .nav button{width:56px;height:56px;border-radius:50%;border:2px solid var(--black);background:transparent;color:var(--black);display:grid;place-items:center;cursor:pointer;transition:background-color .25s,color .25s,transform .2s}
@@ -48,7 +50,7 @@ a{color:inherit}
 @media (min-width:900px){
   .roue{--d:min(118vw,1700px);--y:31%}
   .gob{--g:clamp(190px,30vh,300px)}
-  .info{top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:minmax(0,28ch) 1fr;align-items:center}
+  .info{top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:minmax(0,34ch) 1fr;align-items:center}
   .nav{justify-self:end}
 }
 @media (max-width:600px){.info{grid-template-columns:1fr}.nav{justify-content:space-between}}
@@ -65,6 +67,7 @@ a{color:inherit}
   <div class="roue" id="roue" aria-hidden="true"></div>
   <div class="info">
     <div aria-live="polite">
+      <div class="tags" id="tags"></div>
       <h1 id="nom"></h1>
       <p id="desc"></p>
       <span class="prix" id="prix"></span>
@@ -80,13 +83,13 @@ a{color:inherit}
 <script src="../vendor/gsap.min.js?v=1"></script>
 <script>
 /* Carte d'hiver de Büse (noms et prix de la carte ; descriptions seulement quand on les connaît) */
-var BOISSONS = [
-  { mot: 'Ube', nom: 'Ube coco latte', desc: 'Ube et lait de coco.', prix: '6,00 €', fond: '#B79BDB', manchon: '#7B55B0' },
-  { mot: 'Matcha', nom: 'Matcha coco vanille', desc: '', prix: '6,00 €', fond: '#9DBA6A', manchon: '#4F6E2A' },
-  { mot: 'Tahini', nom: 'Honey tahini latte', desc: 'Espresso, lait, tahini, miel, cannelle.', prix: '6,00 €', fond: '#E6B04A', manchon: '#9A6A0E' },
-  { mot: 'Bonbon', nom: 'Bonbon latte', desc: 'Espresso, lait concentré sucré.', prix: '6,00 €', fond: '#F2A7C3', manchon: '#D14E86' },
-  { mot: 'Caramel', nom: 'Salted caramel latte', desc: '', prix: '5,50 €', fond: '#D9955A', manchon: '#8A4B24' },
-  { mot: 'Peanut', nom: 'Peanut latte', desc: '', prix: '6,00 €', fond: '#C9A27E', manchon: '#6B4426' }
+var BOISSONS = [ // descriptions faites à partir des noms de la carte : À FAIRE VALIDER PAR BÜSE
+  { mot: 'Ube', nom: 'Ube coco latte', tags: ['Winter', 'Sans café'], desc: 'Ube et lait de coco. La boisson violette de la carte, douce et sans café.', prix: '6,00 €', fond: '#B79BDB', manchon: '#7B55B0' },
+  { mot: 'Matcha', nom: 'Matcha coco vanille', tags: ['Winter', 'Sans café'], desc: 'Matcha, coco et vanille. Le vert du thé, adouci par la coco et la vanille.', prix: '6,00 €', fond: '#9DBA6A', manchon: '#4F6E2A' },
+  { mot: 'Tahini', nom: 'Honey tahini latte', tags: ['Special', 'Espresso'], desc: 'Espresso, lait, tahini, miel, cannelle. Le special maison de Büse.', prix: '6,00 €', fond: '#E6B04A', manchon: '#9A6A0E' },
+  { mot: 'Bonbon', nom: 'Bonbon latte', tags: ['Special', 'Espresso'], desc: 'Espresso et lait concentré sucré. Le café qui se boit comme un bonbon.', prix: '6,00 €', fond: '#F2A7C3', manchon: '#D14E86' },
+  { mot: 'Caramel', nom: 'Salted caramel latte', tags: ['Winter', 'Espresso'], desc: 'Espresso, lait et caramel salé. Le sucré-salé de l\'hiver.', prix: '5,50 €', fond: '#D9955A', manchon: '#8A4B24' },
+  { mot: 'Peanut', nom: 'Peanut latte', tags: ['Winter', 'Espresso'], desc: 'Espresso, lait et cacahuète. Pour les fans de beurre de cacahuète.', prix: '6,00 €', fond: '#C9A27E', manchon: '#6B4426' }
 ];
 function gobelet(b) {
   return '<svg viewBox="0 0 120 170" aria-hidden="true">'
@@ -109,6 +112,7 @@ function gobelet(b) {
   function infos(b) {
     document.getElementById('nom').textContent = b.nom;
     document.getElementById('desc').textContent = b.desc;
+    var t = document.getElementById('tags'); t.textContent = ''; b.tags.forEach(function (x) { var e = document.createElement('span'); e.textContent = x; t.appendChild(e); });
     document.getElementById('prix').textContent = b.prix;
     document.getElementById('compte').textContent = (i + 1) + ' / ' + N;
     document.body.style.backgroundColor = b.fond;
