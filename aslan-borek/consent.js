@@ -33,24 +33,34 @@
     var ul = box.querySelector('ul');
     MARCHES.forEach(function (m, i) {
       var li = document.createElement('li');
-      var b = document.createElement('b'); b.textContent = m.nom;
-      var sp = document.createElement('span'); sp.textContent = m.quand || '';
-      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'map-btn'; bt.dataset.i = i; bt.textContent = 'Voir sur la carte';
-      li.append(b, sp, bt);
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'carreau map-btn'; bt.dataset.i = i; bt.setAttribute('aria-pressed', 'false');
+      var mm = /^(place\s+(?:des\s+|du\s+|de\s+la\s+|de\s+l'|d')?)(.+)$/i.exec(m.nom);
+      var haut = document.createElement('span');
+      if (mm) { var pl = document.createElement('span'); pl.className = 'c-place'; pl.textContent = mm[1].trim(); haut.appendChild(pl); }
+      var nom = document.createElement('span'); nom.className = 'c-nom'; nom.textContent = mm ? mm[2] : m.nom; haut.appendChild(nom);
+      var bas = document.createElement('span');
+      if (m.quand) { var h = document.createElement('span'); h.className = 'c-heure'; h.textContent = m.quand; bas.appendChild(h); }
+      var cp = /\b(\d{4}\s+[^,]+)$/.exec(m.adresse || '');
+      if (cp) { var co = document.createElement('span'); co.className = 'c-commune'; co.textContent = cp[1]; bas.appendChild(co); }
+      var vo = document.createElement('span'); vo.className = 'c-voir'; vo.textContent = 'Voir sur la carte'; bas.appendChild(vo);
+      bt.append(haut, bas);
+      li.appendChild(bt);
       ul.appendChild(li);
     });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.map-btn'); if (!b) return;
       if (get() !== 'yes') { openBanner(); return; }
-      showMap(+b.dataset.i);
+      showMap(+b.dataset.i, true);
     });
   }
-  function showMap(i) {
+  function showMap(i, voir) {
     var frame = box.querySelector('.map-frame');
     frame.hidden = false;
     frame.textContent = '';
+    box.querySelectorAll('.map-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.i === i)); });
     var f = document.createElement('iframe'); f.title = 'Carte : ' + MARCHES[i].nom; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
     f.src = 'https://www.google.com/maps?q=' + encodeURIComponent(MARCHES[i].adresse || MARCHES[i].nom) + '&output=embed'; frame.appendChild(f);
+    if (voir) frame.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   }
 
   function loadEmbeds() {
