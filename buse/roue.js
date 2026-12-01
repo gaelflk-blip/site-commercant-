@@ -23,15 +23,16 @@
   var roue = box.querySelector('.rb-roue'), mot = box.querySelector('.rb-mot'), cuts = matchMedia('(prefers-reduced-motion: reduce)');
   var L = [], i = 0, angle = 0, enCours = false, auto = null, visible = false, interagi = false;
 
+  // Gobelet noir à couvercle, logo Büse blanc : comme ses vrais gobelets chauds (à remplacer par la photo détourée)
   function gobelet(b) {
     return '<svg viewBox="0 0 120 170" aria-hidden="true">'
-      + '<path d="M20 34h80l-9 128a6 6 0 0 1-6 5H35a6 6 0 0 1-6-5z" fill="#fff"/>'
-      + '<path d="M24 76h72l-3.6 50H27.6z" fill="' + b.manchon + '"/>'
-      + '<text x="60" y="110" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="#fff">BÜSE</text>'
-      + '<path d="M30 40l6 118" stroke="rgba(0,0,0,.06)" stroke-width="6" stroke-linecap="round"/>'
-      + '<rect x="12" y="22" width="96" height="14" rx="5" fill="#111"/>'
-      + '<path d="M22 22c2-10 10-14 38-14s36 4 38 14z" fill="#111"/>'
-      + '<rect x="50" y="6" width="20" height="6" rx="3" fill="#111"/></svg>';
+      + '<path d="M20 34h80l-9 128a6 6 0 0 1-6 5H35a6 6 0 0 1-6-5z" fill="#161616"/>'                   // gobelet
+      + '<path d="M27 40l7 120" stroke="rgba(255,255,255,.07)" stroke-width="7" stroke-linecap="round"/>' // reflet
+      + '<image href="img/logo-blanc.webp" x="28" y="80" width="64" height="30" preserveAspectRatio="xMidYMid meet"/>'
+      + '<rect x="12" y="22" width="96" height="14" rx="5" fill="#2A2A2A"/>'                               // couvercle
+      + '<path d="M22 22c2-10 10-14 38-14s36 4 38 14z" fill="#222"/>'
+      + '<path d="M14 33h92" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>'
+      + '<rect x="50" y="6" width="20" height="6" rx="3" fill="#2A2A2A"/></svg>';
   }
   function euros(n) { return Number(n).toFixed(2).replace('.', ',') + ' €'; }
   function chercher(k, nom) {
