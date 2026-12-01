@@ -47,6 +47,7 @@
    "url": "https://gaelflk-blip.github.io/site-commercant-/buse/",
    "logo": "https://gaelflk-blip.github.io/site-commercant-/buse/img/logo-rouge.webp",
    "image": [
+    "https://gaelflk-blip.github.io/site-commercant-/buse/img/camion-flagey.webp",
     "https://gaelflk-blip.github.io/site-commercant-/buse/img/camion-parc.webp",
     "https://gaelflk-blip.github.io/site-commercant-/buse/img/latte-art.webp",
     "https://gaelflk-blip.github.io/site-commercant-/buse/img/matcha-latte.webp"
@@ -54,6 +55,8 @@
    "sameAs": [
     "https://www.instagram.com/buse.coffee/"
    ],
+   "telephone": "+32478520548",
+   "email": "buse.coffee@outlook.com",
    "servesCuisine": "Café",
    "priceRange": "2,50 € – 6,00 €",
    "currenciesAccepted": "EUR",
@@ -562,6 +565,11 @@ footer a{padding-block:10px}
 .find{background:var(--paper)}
 .find-card{margin-top:36px;display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,4vw,48px);align-items:center;background:var(--white);border-radius:24px;padding:clamp(22px,4vw,44px)}
 .find-card img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.find-quand{font-family:var(--mono);color:var(--ink)!important;font-size:1.05rem}
+.find-quand b{font-family:var(--display);font-weight:400;font-size:1.6rem;text-transform:uppercase;color:var(--red)}
+.find-media{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.find-media video,.find-card .find-media img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:16px;background:#222}
+.find-media video{transform:rotate(-2deg)}.find-card .find-media img{transform:rotate(2deg)}
 .find-card p{color:var(--muted);margin-top:10px}
 .find-card .pill{margin-top:22px}
 @media (max-width:760px){.find-card{grid-template-columns:1fr}}
@@ -832,11 +840,14 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
       <div class="find-card reveal">
         <div>
           <h3 class="mono" style="font-size:1.1rem">Où est le camion cette semaine&nbsp;?</h3>
-          <!-- À COMPLÉTER : marchés (jour, lieu, horaires) -->
-          <p>On annonce nos marchés et nos emplacements chaque semaine sur Instagram. Pour un événement privé, <a href="#evenements">demandez un devis</a>.</p>
+          <p class="find-quand"><b>Flagey</b>, tous les week-ends, de 8&nbsp;h à 14&nbsp;h.</p>
+          <p>Les autres jours et les changements de dernière minute, on les annonce sur Instagram. Pour un événement privé, <a href="#evenements">demandez un devis</a>.</p>
           <a class="pill pill-red" href="https://www.instagram.com/buse.coffee/">Suivre @buse.coffee</a>
         </div>
-        <img data-photo="trouver" src="img/camion-parc.webp?v=15" alt="Le camion Büse, hayon ouvert, devant un parc" width="700" height="933" loading="lazy">
+        <div class="find-media">
+          <video class="find-video" muted playsinline loop preload="none" poster="img/flagey-poster.jpg?v=19" data-src="video/flagey.mp4?v=19" width="464" height="832" aria-label="Le lever du soleil sur les étangs, à côté du camion Büse à Flagey"></video>
+          <img data-photo="trouver" src="img/camion-flagey.webp?v=19" alt="Le camion Büse, hayon ouvert « Wherever you go », au bord des étangs au coucher du soleil" width="700" height="933" loading="lazy">
+        </div>
       </div>
       <!-- Remplis par consent.js (listes MARCHES et INSTAGRAM_POSTS) : cachés tant qu'ils sont vides -->
       <div id="marches" class="marches" hidden>
@@ -882,10 +893,10 @@ footer a{color:var(--white);display:inline-block;padding-block:4px}
 <script src="vendor/ScrollTrigger.min.js?v=15" defer></script>
 <script src="vendor/SplitText.min.js?v=15" defer></script>
 <script src="vendor/lenis.min.js?v=15" defer></script>
-<script src="contenu.js?v=17" defer></script>
-<script src="buse.js?v=17" defer></script>
-<script src="roue.js?v=18" defer></script>
-<script src="evenements.js?v=15" defer></script>
-<script src="consent.js?v=15" defer></script>
+<script src="contenu.js?v=19" defer></script>
+<script src="buse.js?v=19" defer></script>
+<script src="roue.js?v=19" defer></script>
+<script src="evenements.js?v=19" defer></script>
+<script src="consent.js?v=19" defer></script>
 </body>
 </html>

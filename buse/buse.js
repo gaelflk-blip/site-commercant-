@@ -132,4 +132,14 @@
     addEventListener('pointerup', function () { if (!down) return; down = false; strip.style.scrollSnapType = ''; });
     strip.addEventListener('pointermove', function (e) { if (down) strip.scrollLeft = sl - (e.clientX - sx); });
   }
+  /* Vidéo de Flagey (vraie vidéo de Büse) : chargée et jouée seulement quand on la voit, en pause sinon */
+  var fv = document.querySelector('.find-video');
+  if (fv && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) {
+        if (!fv.src) { fv.src = fv.dataset.src; }
+        var p = fv.play(); if (p && p.catch) p.catch(function () {}); // mode économie d'énergie : l'affiche reste
+      } else fv.pause();
+    }, { threshold: 0.3 }).observe(fv);
+  }
 })();

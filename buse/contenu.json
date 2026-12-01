@@ -46,7 +46,7 @@
       {
         "nom": "Ube latte",
         "prix": 5.5,
-        "detail": ""
+        "detail": "Patate douce violette, ube et vanille Bourbon de Madagascar"
       },
       {
         "nom": "Chai latte",
@@ -135,7 +135,7 @@
       {
         "nom": "Ube coco latte",
         "prix": 6.0,
-        "detail": ""
+        "detail": "Patate douce violette, ube, vanille Bourbon de Madagascar et lait de coco"
       }
     ],
     "options": [
@@ -159,6 +159,12 @@
       }
     ]
   },
-  "marches": [],
+  "marches": [
+    {
+      "nom": "Flagey",
+      "quand": "Le week-end · 8 h – 14 h",
+      "adresse": "Place Flagey, 1050 Ixelles"
+    }
+  ],
   "instagram": []
 }

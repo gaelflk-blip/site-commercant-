@@ -1,7 +1,7 @@
 /* Formulaire « événements privés » : prépare le message, rien n'est stocké ni envoyé par le site.
-   À COMPLÉTER : l'adresse e-mail de Büse (laisser vide tant qu'elle n'est pas connue). */
+   E-mail de Büse reçu en décembre 2026. */
 (function () {
-  var EMAIL = '';            // ex. 'hello@buse.coffee'
+  var EMAIL = 'buse.coffee@outlook.com';
   var INSTAGRAM = 'https://ig.me/m/buse.coffee';
 
   var form = document.getElementById('ev-form');

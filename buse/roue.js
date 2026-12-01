@@ -5,7 +5,7 @@
 (function () {
   var ROUE = {
     hiver: [
-      { nom: 'Ube coco latte', mot: 'Ube', tags: ['Winter', 'Sans café'], desc: 'Ube et lait de coco. La boisson violette de la carte, douce et sans café.', fond: '#B79BDB', manchon: '#7B55B0' },
+      { nom: 'Ube coco latte', mot: 'Ube', tags: ['Winter', 'Sans café'], desc: 'Patate douce violette, ube, vanille Bourbon de Madagascar et lait de coco.', fond: '#B79BDB', manchon: '#7B55B0' },
       { nom: 'Matcha coco vanille', mot: 'Matcha', tags: ['Winter', 'Sans café'], desc: 'Matcha, coco et vanille. Le vert du thé, adouci par la coco et la vanille.', fond: '#9DBA6A', manchon: '#4F6E2A' },
       { nom: 'Honey tahini latte', mot: 'Tahini', tags: ['Special', 'Espresso'], desc: 'Espresso, lait, tahini, miel, cannelle. Le special maison de Büse.', fond: '#E6B04A', manchon: '#9A6A0E' },
       { nom: 'Bonbon latte', mot: 'Bonbon', tags: ['Special', 'Espresso'], desc: 'Espresso et lait concentré sucré. Le café qui se boit comme un bonbon.', fond: '#F2A7C3', manchon: '#D14E86' },
@@ -14,7 +14,7 @@
     ],
     ete: [
       { nom: 'Matcha latte', mot: 'Matcha', tags: ['No beans'], desc: 'Chaud ou glacé.', fond: '#9DBA6A', manchon: '#4F6E2A' },
-      { nom: 'Ube latte', mot: 'Ube', tags: ['No beans'], desc: 'Sans café.', fond: '#B79BDB', manchon: '#7B55B0' },
+      { nom: 'Ube latte', mot: 'Ube', tags: ['No beans'], desc: 'Patate douce violette, ube et vanille Bourbon de Madagascar.', fond: '#B79BDB', manchon: '#7B55B0' },
       { nom: 'Honey tahini latte', mot: 'Tahini', tags: ['Special', 'Espresso'], desc: '', fond: '#E6B04A', manchon: '#9A6A0E' },
       { nom: 'Bonbon latte', mot: 'Bonbon', tags: ['Special', 'Espresso'], desc: '', fond: '#F2A7C3', manchon: '#D14E86' }
     ]
