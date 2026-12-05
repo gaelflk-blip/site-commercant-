@@ -1,7 +1,7 @@
 /* La roue des boissons signature.
    Les prix et la disponibilité viennent de la carte (contenu.json / admin) : si Büse change un prix
    ou masque une boisson, la roue suit. La description vient du champ « détail » de la carte s'il est rempli,
-   sinon du texte ci-dessous (À FAIRE VALIDER PAR BÜSE). */
+   sinon du texte ci-dessous (validé par Büse le 5 décembre 2026). */
 (function () {
   var ROUE = {
     hiver: [
