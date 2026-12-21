@@ -8,4 +8,4 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "ADMIN_DB"
 database_name = "aslan-borek-admin"
-database_id = "À REMPLIR après la création de la base"
+database_id = "3099db3a-cf53-4b74-b048-4fbb7630d7a0"
