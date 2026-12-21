@@ -15,3 +15,7 @@
 # Fichiers du serveur : pas besoin d'être servis
 /serveur/*
   X-Robots-Tag: noindex
+
+# L'adresse technique de Cloudflare (aslan-borek.pages.dev) ne doit pas concurrencer aslanborek.be sur Google
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
