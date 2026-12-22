@@ -9,10 +9,3 @@ compatibility_flags = ["nodejs_compat"]
 binding = "ADMIN_DB"
 database_name = "aslan-borek-admin"
 database_id = "3099db3a-cf53-4b74-b048-4fbb7630d7a0"
-
-# Réglages publics (rien de secret ici : le dépôt est public).
-# Les e-mails (ADMIN_EMAILS, EMAIL_FROM), SESSION_SECRET et EMAIL_API_KEY sont des « Secrets » dans Cloudflare.
-[vars]
-ADMIN_ORIGINE = "https://aslanborek.be"
-NOM_SITE = "aslanborek.be"
-NOM_COMMERCE = "Aslan Börek"
