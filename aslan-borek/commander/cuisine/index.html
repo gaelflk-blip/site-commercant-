@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commandes · Aslan Börek (démo)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1C2C52">
+<link rel="icon" type="image/png" sizes="48x48" href="../../img/favicon-48.png">
+<script>if(!/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) location.replace('../../');</script>
+<link rel="stylesheet" href="../../fonts/fonts.css?v=37">
+<style>
+:root{--tile:#1C2C52;--tile-deep:#121D38;--red:#C8102E;--gold:#D4AC52;--white:#fff;--flour:#F4F1EC;--line:#E6E2DA;--muted:#58627A;--ok:#1F7A3A;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);background:var(--flour);color:var(--tile);line-height:1.45;padding-bottom:40px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.demo{background:#FFF3A3;font-weight:600;font-size:.85rem;text-align:center;padding:7px 16px}
+.demo a{color:inherit}
+.wrap{width:min(760px,100% - 24px);margin-inline:auto}
+header{background:var(--tile);color:var(--flour);padding:16px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:1.7rem;letter-spacing:-.02em}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:2px solid rgba(244,241,236,.5);background:transparent;color:var(--flour);border-radius:999px;padding:8px 14px;font-weight:700}
+.pill.on{background:var(--gold);border-color:var(--gold);color:var(--tile-deep)}
+.son-off{background:var(--red);border-color:var(--red)}
+.tabs{display:flex;gap:6px;margin:16px auto 6px}
+.tabs button{flex:1;white-space:nowrap;font-size:.95rem;border:0;background:var(--white);border-radius:12px;padding:10px 6px;font-weight:700;color:var(--tile)}
+.tabs button[aria-selected=true]{background:var(--red);color:var(--white)}
+.tabs .c{display:inline-block;min-width:1.5em;margin-left:4px;border-radius:999px;background:rgba(0,0,0,.1);padding:0 6px}
+.vide{text-align:center;color:var(--muted);padding:40px 10px}
+.cmd{background:var(--white);border-radius:18px;padding:16px;margin-top:12px;border:2px solid transparent}
+.cmd.nouvelle{border-color:var(--red);animation:flash 1.2s ease-in-out 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px rgba(200,16,46,.25)}}
+@media (prefers-reduced-motion:reduce){.cmd.nouvelle{animation:none}}
+.cmd-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.num{font-family:var(--display);font-weight:800;font-size:1.8rem}
+.quand{font-weight:800;padding:4px 10px;border-radius:999px;background:var(--flour)}
+.quand.asap{background:var(--red);color:var(--white)}
+.meta{color:var(--muted);font-size:.9rem;margin-top:2px}
+.lignes{list-style:none;padding:0;margin:12px 0;border-top:1px dashed var(--line)}
+.lignes li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:1.05rem}
+.lignes b{font-family:var(--display);font-size:1.2rem;margin-right:6px}
+.lignes small{display:block;color:var(--muted);font-size:.9rem}
+.lignes .note{color:var(--red);font-weight:700}
+.client{display:grid;gap:2px}
+.client a{color:var(--tile);font-weight:700}
+.total{display:flex;justify-content:space-between;font-weight:800;margin-top:10px}
+.paye{color:var(--ok)}
+.delais{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.delais button{flex:1;min-width:64px;border:2px solid var(--line);background:var(--white);border-radius:12px;padding:10px 4px;font-weight:800}
+.delais button[aria-pressed=true]{border-color:var(--tile);background:var(--tile);color:var(--flour)}
+.boutons{display:flex;gap:8px;margin-top:10px}
+.big{flex:1;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:1.05rem;background:var(--red);color:var(--white)}
+.big.sec{flex:0 0 auto;background:var(--flour);color:var(--tile)}
+.big.vert{background:var(--ok)}
+.reset{display:block;margin:24px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline}
+</style>
+</head>
+<body>
+<p class="demo">Démo du côté Arnaud. Passez une commande dans <a href="../">l'autre onglet</a> : elle arrive ici avec une sonnerie. Dans la vraie version : onglet « Commandes » de son admin.</p>
+<header>
+  <div class="wrap">
+    <h1>Commandes</h1>
+    <div class="actions">
+      <button class="pill son-off" type="button" id="son" aria-pressed="false">🔕 Activer la sonnerie</button>
+      <button class="pill" type="button" id="pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="a-faire">À accepter<span class="c" id="c-a-faire">0</span></button>
+    <button role="tab" aria-selected="false" data-t="en-cours">En cours<span class="c" id="c-en-cours">0</span></button>
+    <button role="tab" aria-selected="false" data-t="finies">Terminées<span class="c" id="c-finies">0</span></button>
+  </div>
+  <div id="liste" role="tabpanel" aria-live="polite"></div>
+  <button class="reset" type="button" id="reset">Effacer les commandes de la démo</button>
+</div>
+<script src="../demo-donnees.js?v=37"></script>
+<script src="cuisine.js?v=37"></script>
+</body>
+</html>
