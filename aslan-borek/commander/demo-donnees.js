@@ -16,23 +16,27 @@ window.ASLAN_DEMO = {
   ],
   CATEGORIES: [
     { id: 'packs', nom: 'Packs', items: [
-      { id: 'pack-midi', nom: 'Pack midi', detail: 'Une soupe, un börek au choix, un dessert et une boisson.', prix: 14.9, photo: 'borek-epinards.jpg', choix: 'borek' },
+      { id: 'pack-midi', nom: 'Pack midi', detail: 'Une soupe, un börek au choix, un riz au lait turc et une boisson.', prix: 14.9, photo: 'cmd-soupe.webp', choix: 'borek' },
       { id: 'pack-equipe', nom: 'Pack équipe (10 pers.)', detail: '10 packs midi, livrés ensemble au bureau. Précisez les börek dans la note.', prix: 139, photo: 'borek-roquette.jpg' }
     ]},
     { id: 'vege', nom: 'Börek végétariens', items: 'vege', prix: 7.5 },
     { id: 'viande', nom: 'Börek viande', items: 'viande', prix: 8.5 },
     { id: 'soupes', nom: 'Soupes', items: [
-      { id: 'soupe-jour', nom: 'Soupe du jour', detail: '[à compléter avec Arnaud]', prix: 5 }
+      { id: 'soupe', nom: 'Soupe', detail: '[laquelle ? à compléter avec Arnaud]', prix: 5, photo: 'cmd-soupe.webp' }
     ]},
     { id: 'desserts', nom: 'Desserts', items: [
-      { id: 'dessert', nom: 'Dessert maison', detail: '[à compléter avec Arnaud]', prix: 4 }
+      { id: 'riz-au-lait', nom: 'Riz au lait turc', detail: '[ingrédients à compléter avec Arnaud]', prix: 4, photo: 'cmd-riz-au-lait.webp' }
     ]},
     { id: 'boissons', nom: 'Boissons', items: [
       { id: 'boisson-1', nom: 'Boisson fraîche', detail: '[à compléter : ayran, soda, eau ?]', prix: 2.5 },
       { id: 'boisson-2', nom: 'Boisson chaude', detail: '[à compléter : thé, café ?]', prix: 2.5 }
     ]}
   ],
-  PHOTOS_GARNITURES: { 'Épinards': 'garniture-epinards.jpg', 'Champignons': 'garniture-champignons.jpg', 'Bœuf': 'garniture-viande.jpg', 'Lahmacun': 'lahmacun-poster.jpg' }
+  // Photos envoyées par Gaël (25/12) : ordre donné « poulet, chèvre-miel, bœuf, pomme de terre, fromage, mix, soupe, riz au lait turc »
+  // (poireaux = la photo des poireaux, déduite). Épinards, Champignons et Lahmacun gardent les photos du site.
+  PHOTOS_GARNITURES: { 'Poulet': 'cmd-poulet.webp', 'Chèvre-miel': 'cmd-chevre-miel.webp', 'Bœuf': 'cmd-boeuf.webp', 'Pomme de terre': 'cmd-pomme-de-terre.webp',
+    'Fromage': 'cmd-fromage.webp', 'Poireaux': 'cmd-poireaux.webp', 'Mix 3 ingrédients': 'cmd-mix.webp',
+    'Épinards': 'garniture-epinards.jpg', 'Champignons': 'garniture-champignons.jpg', 'Lahmacun': 'lahmacun-poster.jpg' }
 };
 
 /* Outils partagés */
