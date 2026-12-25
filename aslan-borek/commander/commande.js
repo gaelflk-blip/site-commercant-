@@ -42,10 +42,10 @@
       tabs.appendChild(el('a', { href: '#' + c.id, text: c.nom }));
       var grille = el('div', { cls: 'items' });
       c.items.forEach(function (i) {
-        var ph = i.photo ? el('img', { cls: 'ph', src: '../img/' + i.photo + '?v=38', alt: '', loading: 'lazy', width: '96', height: '96' })
-                         : el('span', { cls: 'ph vide' }, [el('img', { src: '../img/lion-sticker.webp?v=38', alt: '' })]);
+        var ph = i.photo ? el('img', { cls: 'ph', src: '../img/' + i.photo + '?v=39', alt: '', loading: 'lazy', width: '96', height: '96' })
+                         : el('span', { cls: 'ph vide' }, [el('img', { src: '../img/lion-sticker.webp?v=39', alt: '' })]);
         var b = el('button', { type: 'button', cls: 'item' + (i.dispo === false ? ' indispo' : ''), 'data-id': i.id },
-          [el('span', { cls: 'txt' }, [el('b', { text: i.nom }), el('span', { cls: 'det' }, [texteTodo(i.detail)]), el('span', { cls: 'px' }, [i.dispo === false ? 'Épuisé aujourd\'hui' : D.euros(i.prix) + ' · exemple'])]),
+          [el('span', { cls: 'txt' }, [el('b', { text: i.nom }), el('span', { cls: 'det' }, [texteTodo(i.detail)]), el('span', { cls: 'px' }, [i.dispo === false ? 'Épuisé aujourd\'hui' : D.euros(i.prix) + (i.confirme ? '' : ' · exemple')])]),
            ph, el('span', { cls: 'plus', 'aria-hidden': 'true', text: '+' })]);
         b.setAttribute('aria-label', i.nom + ', ' + D.euros(i.prix) + ', ajouter');
         if (i.dispo === false) b.disabled = true;
@@ -69,18 +69,21 @@
   function ouvert() { return D.ouvertMaintenant() && !D.enPause(); }
   function majStatut() {
     var s = $('statut'), o = ouvert();
-    s.textContent = o ? 'Ouvert · livraison ~' + D.DELAI_MIN + ' min' : (D.enPause() ? 'Pause, commandes à l\'avance' : 'Fermé · commandez à l\'avance');
+    var h = function (t) { return (+t.slice(0, 2)) + ' h' + (t.slice(3) === '00' ? '' : ' ' + t.slice(3)); };
+    s.textContent = o ? 'Commandes ouvertes jusqu\'à ' + h(D.COMMANDES[1]) : (D.enPause() ? 'Plus de commandes aujourd\'hui' : 'Fermé · commandes de ' + h(D.COMMANDES[0]) + ' à ' + h(D.COMMANDES[1]));
+    $('simuler').hidden = o || D.enPause();
     s.classList.toggle('ferme', !o);
     var inf = $('infos'); inf.textContent = '';
-    ['Minimum ' + D.euros(D.MINIMUM), 'Livraison offerte dès ' + D.euros(D.GRATUIT_DES), 'Paiement en ligne sécurisé'].forEach(function (t) { inf.appendChild(el('span', { text: t })); });
+    ['Livré pour le lunch', D.ZONES.map(function (z) { return z[0]; }).join(' et '), 'Minimum ' + D.euros(D.MINIMUM) + ' (exemple)', 'Paiement en ligne sécurisé'].forEach(function (t) { inf.appendChild(el('span', { text: t })); });
   }
-  majStatut(); setInterval(majStatut, 30000);
+  majStatut(); setInterval(function () { majStatut(); rendrePanier(); }, 30000);
+  $('simuler').onclick = function () { try { sessionStorage.setItem('aslan-demo-10h', '1'); } catch (e) {} majStatut(); rendrePanier(); };
 
   /* ---------- Fiche produit ---------- */
   function ouvrirFiche(i) {
     courant = i; qte = 1;
     $('f-nom').textContent = i.nom; $('f-det').textContent = ''; $('f-det').appendChild(texteTodo(i.detail));
-    var ph = $('f-ph'); if (i.photo) { ph.src = '../img/' + i.photo + '?v=38'; ph.hidden = false; } else ph.hidden = true;
+    var ph = $('f-ph'); if (i.photo) { ph.src = '../img/' + i.photo + '?v=39'; ph.hidden = false; } else ph.hidden = true;
     $('f-note').value = '';
     var choix = $('f-choix'), l = $('f-choix-l'); l.textContent = '';
     choix.hidden = i.choix !== 'borek';
@@ -121,8 +124,8 @@
       box.appendChild(ul);
       var st = sousTotal();
       box.appendChild(el('p', { cls: 'tot grand' }, [el('span', { text: 'Sous-total' }), el('span', { text: D.euros(st) })]));
-      var go = el('button', { type: 'button', cls: 'go', text: st < D.MINIMUM ? 'Encore ' + D.euros(D.MINIMUM - st) + ' pour commander' : 'Commander' });
-      go.disabled = st < D.MINIMUM; go.onclick = function () { fermerTout(); ouvrirCommande(); };
+      var go = el('button', { type: 'button', cls: 'go', text: !ouvert() ? 'Commandes de 9 h à 11 h 30' : st < D.MINIMUM ? 'Encore ' + D.euros(D.MINIMUM - st) + ' pour commander' : 'Commander' });
+      go.disabled = st < D.MINIMUM || !ouvert(); go.onclick = function () { fermerTout(); ouvrirCommande(); };
       box.appendChild(go);
       box.appendChild(el('p', { cls: 'aide', text: 'Frais de livraison calculés selon votre commune.' }));
     });
@@ -135,30 +138,17 @@
   D.ZONES.forEach(function (z) { communes.appendChild(el('option', { value: z[0], text: z[0] + ' · ' + (z[1] ? D.euros(z[1]) : 'gratuit') })); });
   function frais() {
     var z = D.ZONES.filter(function (z) { return z[0] === communes.value; })[0];
-    if (!z) return null; return sousTotal() >= D.GRATUIT_DES ? 0 : z[1];
+    return z ? z[1] : null;
   }
   function ouvrirCommande() {
-    var o = ouvert(), asap = document.querySelector('input[value=asap]');
-    asap.disabled = !o; $('l-asap').classList.toggle('off', !o);
-    $('asap-txt').textContent = o ? 'environ ' + D.DELAI_MIN + ' min' : (D.enPause() ? 'pause en cours' : 'fermé maintenant');
-    if (!o) document.querySelector('input[value=plus-tard]').checked = true;
-    remplirJours(); majQuand(); recap(); $('c-err').textContent = '';
+    remplirJours(); recap(); $('c-err').textContent = '';
     $('d-commande').showModal();
   }
   var CR = [];
   function remplirJours() {
-    CR = D.creneaux(); var j = $('jour'); j.textContent = '';
-    CR.forEach(function (c, k) {
-      var auj = new Date(); auj.setHours(0, 0, 0, 0);
-      var diff = Math.round((c.date - auj) / 864e5), t = diff === 0 ? 'Aujourd\'hui' : diff === 1 ? 'Demain' : c.date.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' });
-      j.appendChild(el('option', { value: k, text: t.charAt(0).toUpperCase() + t.slice(1) }));
-    });
-    remplirHeures();
+    CR = D.creneaux(); var h = $('heure'), c = CR[0]; h.textContent = '';
+    (c ? c.slots : []).forEach(function (s) { h.appendChild(el('option', { value: s, text: 'vers ' + s.replace(':', ' h ') })); });
   }
-  function remplirHeures() { var h = $('heure'), c = CR[+$('jour').value]; h.textContent = ''; (c ? c.slots : []).forEach(function (s) { h.appendChild(el('option', { value: s, text: s.replace(':', ' h ') })); }); }
-  $('jour').onchange = remplirHeures;
-  function majQuand() { $('plus-tard').hidden = document.querySelector('input[name=quand]:checked').value !== 'plus-tard'; }
-  document.querySelectorAll('input[name=quand]').forEach(function (r) { r.onchange = majQuand; });
   communes.onchange = function () { recap(); efface(communes); };
   function total() { var f = frais(); return sousTotal() + (f || 0); }
   function recap() {
@@ -185,14 +175,12 @@
     need('nom', !!$('nom').value.trim(), 'Indiquez votre prénom.');
     need('tel', $('tel').value.replace(/\D/g, '').length >= 8, 'Entrez un numéro valide.');
     need('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim()), 'Entrez un e-mail valide.');
-    var plusTard = document.querySelector('input[name=quand]:checked').value === 'plus-tard';
-    if (plusTard && !$('heure').value) { pb.push($('jour')); $('c-err').textContent = 'Aucun créneau disponible.'; }
-    if (!plusTard && !ouvert()) { $('c-err').textContent = 'Arnaud vient de fermer les commandes immédiates : choisissez « Plus tard ».'; return; }
+    if (!ouvert() || !$('heure').value) { $('c-err').textContent = 'Les commandes sont fermées pour aujourd\'hui (de 9 h à 11 h 30).'; return; }
     if (pb.length) { $('c-err').textContent = pb.length === 1 ? 'Un champ est à corriger.' : pb.length + ' champs sont à corriger.'; pb[0].focus(); return; }
     var btn = $('c-payer'); btn.disabled = true; btn.textContent = 'Paiement en cours…';
     setTimeout(function () { // paiement simulé (dans la vraie version : Mollie, puis confirmation par le serveur)
       var liste = D.lire(), num = (liste.reduce(function (m, c) { return Math.max(m, c.num); }, 100) + 1);
-      var quand = plusTard ? CR[+$('jour').value].date.toISOString().slice(0, 10) + 'T' + $('heure').value : 'asap';
+      var quand = D.dateLocale(CR[0].date) + 'T' + $('heure').value;
       liste.push({ num: num, cree: Date.now(), quand: quand, statut: 'nouvelle', eta: null,
         lignes: panier.map(function (l) { return { nom: l.nom, choix: l.choix, note: l.note, qte: l.qte, prix: l.prix }; }),
         sousTotal: sousTotal(), frais: frais(), total: total(), pay: document.querySelector('input[name=pay]:checked').value,
@@ -206,7 +194,7 @@
   /* ---------- Suivi ---------- */
   function quandTxt(c) {
     if (c.quand === 'asap') return 'Livraison dès que possible.';
-    var d = new Date(c.quand); return 'Livraison prévue ' + d.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + c.quand.slice(11).replace(':', ' h ') + '.';
+    var d = new Date(c.quand); return 'Livraison prévue ' + d.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' }) + ', vers ' + c.quand.slice(11).replace(':', ' h ') + '.';
   }
   function ouvrirSuivi(num) { suiviNum = num; majSuivi(); if (!$('d-suivi').open) $('d-suivi').showModal(); }
   function majSuivi() {

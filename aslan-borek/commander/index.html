@@ -13,7 +13,7 @@
 /* DÉMO seulement : sur le vrai domaine, retour à l'accueil tant que la commande en ligne n'est pas lancée. */
 if(!/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) location.replace('../');
 </script>
-<link rel="stylesheet" href="../fonts/fonts.css?v=38">
+<link rel="stylesheet" href="../fonts/fonts.css?v=39">
 <style>
 :root{
   --tile:#1C2C52;--tile-deep:#121D38;--red:#C8102E;--red-deep:#A50D26;--gold:#D4AC52;--white:#fff;--flour:#F4F1EC;--line:#E6E2DA;--ink:#1C2C52;--muted:#58627A;
@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .statut{font-weight:700;font-size:.9rem;background:rgba(0,0,0,.18);padding:7px 12px;border-radius:999px;white-space:nowrap}
 .statut::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#7CE38B;margin-right:7px}
 .statut.ferme::before{background:var(--gold)}
+.simuler{margin-top:12px;font:inherit;font-weight:700;font-size:.85rem;background:#FFF3A3;color:var(--tile);border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,3.6rem);line-height:.95;letter-spacing:-.03em;margin-top:20px}
 .head p{margin-top:10px;max-width:52ch;opacity:.95}
 .infos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -156,11 +157,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
 </style>
 </head>
 <body>
-<p class="demo">Démo : prix, soupes, desserts, boissons, zones et horaires sont des <b>exemples</b> à compléter avec Arnaud. Le paiement est simulé. <a href="cuisine/">Voir le côté Arnaud →</a></p>
+<p class="demo">Démo : les prix marqués « exemple », les frais de livraison et les jours sont à confirmer avec Arnaud. Le paiement est simulé. <a href="cuisine/">Voir le côté Arnaud →</a></p>
 
 <header class="head">
   <div class="wrap">
-    <a class="logo" href="../"><img src="../img/logo.webp?v=38" alt="Aslan Börek" width="260" height="120"></a>
+    <a class="logo" href="../"><img src="../img/logo.webp?v=39" alt="Aslan Börek" width="260" height="120"></a>
     <span class="statut" id="statut">Ouvert</span>
   </div>
   <div class="wrap">
@@ -168,6 +169,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
       <h1>Le börek arrive chez vous</h1>
       <p>Faits main, cuits à la commande, livrés chauds à Bruxelles. À la maison ou au bureau.</p>
       <div class="infos" id="infos"></div>
+      <button type="button" class="simuler" id="simuler" hidden>Démo : faire comme s'il était 10 h pour tester</button>
     </div>
   </div>
 </header>
@@ -211,14 +213,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
     <h3 id="c-titre">Votre commande</h3>
     <div class="etape">
       <h4>Quand ?</h4>
-      <div class="seg" role="radiogroup" aria-label="Quand">
-        <label id="l-asap"><input type="radio" name="quand" value="asap" checked><span>Dès que possible</span><small id="asap-txt">environ 45 min</small></label>
-        <label><input type="radio" name="quand" value="plus-tard"><span>Plus tard</span><small>choisir le jour et l'heure</small></label>
-      </div>
-      <div class="deux" id="plus-tard" hidden style="margin-top:10px">
-        <div class="field"><label class="l" for="jour">Jour</label><select id="jour"></select></div>
-        <div class="field"><label class="l" for="heure">Heure</label><select id="heure"></select></div>
-      </div>
+      <p class="aide" style="margin:0 0 8px;text-align:left">Aujourd'hui, à l'heure du lunch.</p>
+      <div class="field"><label class="l" for="heure">Heure de livraison</label><select id="heure"></select></div>
     </div>
     <div class="etape">
       <h4>Où ?</h4>
@@ -265,7 +261,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
   </div>
 </div></dialog>
 
-<script src="demo-donnees.js?v=38"></script>
-<script src="commande.js?v=38"></script>
+<script src="demo-donnees.js?v=39"></script>
+<script src="commande.js?v=39"></script>
 </body>
 </html>
