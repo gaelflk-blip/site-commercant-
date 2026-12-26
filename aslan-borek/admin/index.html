@@ -105,8 +105,8 @@ h3.sub{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-siz
 .pub button{flex:1;border-radius:14px;min-height:52px;font-weight:800;border:2px solid var(--black)}
 .pub .go{background:var(--red);border-color:var(--red);color:var(--white);flex:2}
 .pub .undo{background:var(--white)}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);max-width:640px;margin:0 auto}
-.tabs button{border:0;background:none;padding:8px 4px 10px;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+.tabs{display:grid;grid-template-columns:repeat(var(--nb-onglets,7),1fr);max-width:640px;margin:0 auto}
+.tabs button{border:0;background:none;padding:8px 2px 10px;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
 .tabs button span{font-size:22px;line-height:1}
 .tabs button[aria-selected="true"]{color:var(--red)}
 
@@ -170,6 +170,27 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .tx-item .bas{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .tx-item .bas button{border:0;background:none;text-decoration:underline;font-weight:600;color:var(--ink);min-height:44px;padding:0 4px}
 .tx-item.changed{box-shadow:inset 4px 0 0 var(--pink)}
+
+/* onglet Commandes en ligne */
+.cmd-liens{display:grid;gap:8px;margin:-4px 0 20px}
+.cmd-liens a{display:flex;align-items:center;justify-content:center;min-height:50px;border:2px solid var(--black);border-radius:14px;background:var(--white);color:var(--ink);font-weight:800;text-decoration:none}
+.cmd-box{padding:6px 16px}
+.cmd-plage{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.cmd-plage:first-child{border-top:0}
+.cmd-plage span{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.cmd-box input[type=time],.cmd-ajout input{font:inherit;font-size:17px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;background:var(--white);color:var(--ink)}
+.cmd-jours{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cmd-jours button{border:2px solid var(--black);background:var(--white);border-radius:12px;min-height:46px;font-weight:800;font-size:14px;padding:0}
+.cmd-jours button[aria-pressed="true"]{background:var(--black);color:var(--white)}
+.cmd-del{border:0;background:var(--paper);border-radius:999px;width:44px;height:44px;flex:none;font-size:17px}
+.cmd-ajout{gap:8px}
+.cmd-ajout input{flex:1;min-width:0}
+.cmd-btn{border:0;background:var(--black);color:var(--white);border-radius:12px;min-height:48px;padding:0 14px;font-weight:800;white-space:nowrap}
+.cmd-ph{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--paper)}
+.cmd-ph.vide{display:flex;align-items:center;justify-content:center;font-size:22px}
+.c-ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.c-ph img{width:96px;height:72px;border-radius:12px;object-fit:cover}
+.c-ph label,.c-ph button{border:2px solid var(--black);background:var(--white);border-radius:12px;min-height:46px;padding:0 14px;font-weight:700;display:inline-flex;align-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -276,6 +297,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button class="btn-line" type="button" id="add-marche">+ Ajouter un marché</button>
   </section>
 
+  <!-- COMMANDES EN LIGNE (rempli par commandes-admin.js) -->
+  <section class="panel" id="p-cmd" aria-labelledby="t-cmd" hidden></section>
+
   <!-- APERÇU -->
   <section class="panel" id="p-apercu" aria-labelledby="t-apercu" hidden>
     <h1>Aperçu</h1>
@@ -296,6 +320,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button type="button" role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false"><span aria-hidden="true">🖼</span>Photos</button>
     <button type="button" role="tab" id="t-textes" aria-controls="p-textes" aria-selected="false"><span aria-hidden="true">✏️</span>Textes</button>
     <button type="button" role="tab" id="t-liens" aria-controls="p-liens" aria-selected="false"><span aria-hidden="true">📍</span>Liens</button>
+    <button type="button" role="tab" id="t-cmd" aria-controls="p-cmd" aria-selected="false"><span aria-hidden="true">🛵</span>Commandes</button>
     <button type="button" role="tab" id="t-apercu" aria-controls="p-apercu" aria-selected="false"><span aria-hidden="true">👀</span>Aperçu</button>
   </nav>
 </div>
@@ -324,6 +349,32 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="actions">
       <button type="button" class="danger" id="e-del">Supprimer</button>
       <button type="submit" class="ok" id="e-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Produit de la commande en ligne -->
+<dialog id="c-edit" aria-labelledby="c-e-titre">
+  <form class="sheet" method="dialog" novalidate>
+    <button class="x" type="button" data-close aria-label="Fermer">✕</button>
+    <h2 id="c-e-titre">Produit</h2>
+    <label class="field" id="c-e-nom-w"><span>Nom</span><input id="c-e-nom" maxlength="60" autocomplete="off"></label>
+    <div class="field"><span id="c-e-prix-l">Prix (€)</span>
+      <div class="price">
+        <button type="button" id="c-e-prix-m" aria-label="Baisser de 50 centimes">−</button>
+        <input id="c-e-prix" inputmode="decimal" autocomplete="off" aria-labelledby="c-e-prix-l" aria-describedby="c-e-err">
+        <button type="button" id="c-e-prix-p" aria-label="Monter de 50 centimes">+</button>
+      </div>
+    </div>
+    <label class="field" id="c-e-det-w"><span>Description <small style="font-weight:400;color:var(--muted)">(facultatif)</small></span><input id="c-e-det" maxlength="140" autocomplete="off"></label>
+    <div class="field" id="c-e-ph-w"><span>Photo</span>
+      <div class="c-ph"><img id="c-e-ph" alt="" hidden><label><input type="file" accept="image/*" id="c-e-file" class="sr">📷 Choisir</label><button type="button" id="c-e-ph-x">Sans photo</button></div>
+    </div>
+    <label class="switch" id="c-e-dispo-w"><span><b>Disponible aujourd'hui</b><small>Éteignez s'il n'y en a plus : les clients le voient « épuisé ».</small></span><input class="toggle" type="checkbox" id="c-e-dispo"></label>
+    <p class="err" id="c-e-err" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="danger" id="c-e-del">Retirer</button>
+      <button type="submit" class="ok" id="c-e-ok">OK</button>
     </div>
   </form>
 </dialog>
@@ -366,5 +417,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <script src="vendor/simplewebauthn-browser-13.3.0.min.js"></script>
 <script src="config.js?v=2"></script>
 <script src="admin.js?v=9"></script>
+<script src="../commander/demo-donnees.js?v=44"></script>
+<script src="commandes-admin.js?v=1"></script>
 </body>
 </html>

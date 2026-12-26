@@ -44,6 +44,20 @@ window.ASLAN_DEMO = {
     'Épinards': 'garniture-epinards.jpg', 'Champignons': 'garniture-champignons.jpg', 'Lahmacun': 'lahmacun-poster.jpg' }
 };
 
+/* Réglages faits par Arnaud dans son admin (démo : gardés dans ce navigateur) */
+(function (D) {
+  D.CLE_REGLAGES = 'aslan-demo-reglages';
+  D.DEFAUT = JSON.parse(JSON.stringify({ COMMANDES: D.COMMANDES, LIVRAISON: D.LIVRAISON, JOURS: D.JOURS, ZONES: D.ZONES, MINIMUM: D.MINIMUM, PRIX_BOREK: D.PRIX_BOREK,
+    ITEMS: D.CATEGORIES.reduce(function (o, c) { if (Array.isArray(c.items)) o[c.id] = c.items; return o; }, {}) }));
+  var r = null; try { r = JSON.parse(localStorage.getItem(D.CLE_REGLAGES)); } catch (e) {}
+  if (r) {
+    ['COMMANDES', 'LIVRAISON', 'JOURS', 'ZONES', 'MINIMUM', 'PRIX_BOREK'].forEach(function (k) { if (r[k] != null) D[k] = r[k]; });
+    if (r.ITEMS) D.CATEGORIES.forEach(function (c) { if (Array.isArray(c.items) && r.ITEMS[c.id]) c.items = r.ITEMS[c.id]; });
+  }
+  D.EPUISES = (r && r.EPUISES) || {};
+  D.FERMETURES = (r && r.FERMETURES) || [];
+})(window.ASLAN_DEMO);
+
 /* Outils partagés */
 (function (D) {
   D.euros = function (n) { return n.toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' }); };
@@ -54,12 +68,15 @@ window.ASLAN_DEMO = {
   D.hhmm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   // Démo : « faire comme s'il était 10 h » pour pouvoir tester à toute heure
   D.simule = function () { try { return sessionStorage.getItem('aslan-demo-10h') === '1'; } catch (e) { return false; } };
-  D.maintenant = function () { var d = new Date(); if (D.simule()) { d.setHours(10, 0, 0, 0); while (D.JOURS.indexOf(d.getDay()) < 0) d.setDate(d.getDate() + 1); } return d; };
+  D.dateLocale = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  D.jourOuvert = function (d) { return D.JOURS.indexOf(d.getDay()) >= 0 && D.FERMETURES.indexOf(D.dateLocale(d)) < 0; };
+  D.maintenant = function () { var d = new Date(); if (D.simule()) { d.setHours(10, 0, 0, 0); for (var k = 0; k < 60 && !D.jourOuvert(d); k++) d.setDate(d.getDate() + 1); } return d; };
   D.ouvertMaintenant = function () {
     var d = D.maintenant(), m = d.getHours() * 60 + d.getMinutes();
-    return D.JOURS.indexOf(d.getDay()) >= 0 && m >= D.min(D.COMMANDES[0]) && m < D.min(D.COMMANDES[1]);
+    return D.jourOuvert(d) && m >= D.min(D.COMMANDES[0]) && m < D.min(D.COMMANDES[1]);
   };
-  D.dateLocale = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  D.fermeAujourdhui = function () { return !D.jourOuvert(D.maintenant()); };
+  D.photo = function (p) { return /^data:image\//.test(p) ? p : '../img/' + p + '?v=44'; };
   // Créneaux de 15 min pour le lunch du jour, seulement pendant les heures de commande
   D.creneaux = function () {
     if (!D.ouvertMaintenant()) return [];
