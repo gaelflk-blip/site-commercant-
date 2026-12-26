@@ -27,10 +27,10 @@ window.ASLAN_DEMO = {
       { id: 'riz-au-lait', nom: 'Riz au lait turc « şutlaç »', detail: 'Le riz au lait turc, servi frais.', prix: 4, confirme: true, photo: 'cmd-riz-au-lait.webp' }
     ]},
     { id: 'boissons', nom: 'Boissons', items: [
-      { id: 'eau-plate', nom: 'Eau plate', detail: '', prix: 2 },
-      { id: 'eau-petillante', nom: 'Eau pétillante', detail: '', prix: 2 },
-      { id: 'ayran', nom: 'Ayran', detail: 'Boisson turque au yaourt.', prix: 2.5 },
-      { id: 'istanbul-cola', nom: 'Istanbul Cola', detail: '', prix: 2.5 },
+      { id: 'eau-plate', nom: 'Eau plate Spa Reine', detail: '', prix: 2, photo: 'cmd-spa-reine.webp' },
+      { id: 'eau-petillante', nom: 'Eau pétillante Spa Intense', detail: '', prix: 2, photo: 'cmd-spa-intense.webp' },
+      { id: 'ayran', nom: 'Ayran Gazi', detail: 'Boisson au yaourt et au sel, 25 cl.', prix: 2.5, photo: 'cmd-ayran.webp' },
+      { id: 'istanbul-cola', nom: 'Istanbul Cola', detail: '', prix: 2.5, photo: 'cmd-istanbul-cola.webp' },
       { id: 'istanbul-cola-zero', nom: 'Istanbul Cola Zéro', detail: '', prix: 2.5 }
     ]}
   ],
