@@ -28,12 +28,14 @@
       var items = c.items;
       if (typeof items === 'string') {
         items = (contenu.carte[items] || []).filter(function (g) { return !g.masque; }).map(function (g) {
-          return { id: 'b-' + slug(g.nom), nom: g.nom, detail: g.detail || '', prix: c.prix, photo: D.PHOTOS_GARNITURES[g.nom], dispo: g.dispo !== false };
+          return { id: 'b-' + slug(g.nom), nom: g.nom, detail: g.detail || '', prix: D.PRIX_BOREK[g.nom], confirme: D.PRIX_BOREK[g.nom] != null, photo: D.PHOTOS_GARNITURES[g.nom], dispo: g.dispo !== false };
+        }).filter(function (i) { return i.prix != null;
         });
       }
       items.forEach(function (i) { produits[i.id] = i; });
       return { id: c.id, nom: c.nom, items: items };
     });
+    D.BOISSONS = (cats.filter(function (c) { return c.id === 'boissons'; })[0] || { items: [] }).items;
     D.BOREKS = cats.filter(function (c) { return c.id === 'vege' || c.id === 'viande'; }).reduce(function (a, c) { return a.concat(c.items); }, []);
 
     var menu = $('menu'), tabs = $('tabs');
@@ -42,8 +44,8 @@
       tabs.appendChild(el('a', { href: '#' + c.id, text: c.nom }));
       var grille = el('div', { cls: 'items' });
       c.items.forEach(function (i) {
-        var ph = i.photo ? el('img', { cls: 'ph', src: '../img/' + i.photo + '?v=39', alt: '', loading: 'lazy', width: '96', height: '96' })
-                         : el('span', { cls: 'ph vide' }, [el('img', { src: '../img/lion-sticker.webp?v=39', alt: '' })]);
+        var ph = i.photo ? el('img', { cls: 'ph', src: '../img/' + i.photo + '?v=40', alt: '', loading: 'lazy', width: '96', height: '96' })
+                         : el('span', { cls: 'ph vide' }, [el('img', { src: '../img/lion-sticker.webp?v=40', alt: '' })]);
         var b = el('button', { type: 'button', cls: 'item' + (i.dispo === false ? ' indispo' : ''), 'data-id': i.id },
           [el('span', { cls: 'txt' }, [el('b', { text: i.nom }), el('span', { cls: 'det' }, [texteTodo(i.detail)]), el('span', { cls: 'px' }, [i.dispo === false ? 'Épuisé aujourd\'hui' : D.euros(i.prix) + (i.confirme ? '' : ' · exemple')])]),
            ph, el('span', { cls: 'plus', 'aria-hidden': 'true', text: '+' })]);
@@ -74,7 +76,7 @@
     $('simuler').hidden = o || D.enPause();
     s.classList.toggle('ferme', !o);
     var inf = $('infos'); inf.textContent = '';
-    ['Livré pour le lunch', D.ZONES.map(function (z) { return z[0]; }).join(' et '), 'Minimum ' + D.euros(D.MINIMUM) + ' (exemple)', 'Paiement en ligne sécurisé'].forEach(function (t) { inf.appendChild(el('span', { text: t })); });
+    ['Livré pour le lunch', 'Livraison gratuite', D.ZONES.map(function (z) { return z[0]; }).join(' et '), 'Minimum ' + D.euros(D.MINIMUM) + ' (exemple)', 'Paiement en ligne sécurisé'].forEach(function (t) { inf.appendChild(el('span', { text: t })); });
   }
   majStatut(); setInterval(function () { majStatut(); rendrePanier(); }, 30000);
   $('simuler').onclick = function () { try { sessionStorage.setItem('aslan-demo-10h', '1'); } catch (e) {} majStatut(); rendrePanier(); };
@@ -83,12 +85,16 @@
   function ouvrirFiche(i) {
     courant = i; qte = 1;
     $('f-nom').textContent = i.nom; $('f-det').textContent = ''; $('f-det').appendChild(texteTodo(i.detail));
-    var ph = $('f-ph'); if (i.photo) { ph.src = '../img/' + i.photo + '?v=39'; ph.hidden = false; } else ph.hidden = true;
+    var ph = $('f-ph'); if (i.photo) { ph.src = '../img/' + i.photo + '?v=40'; ph.hidden = false; } else ph.hidden = true;
     $('f-note').value = '';
     var choix = $('f-choix'), l = $('f-choix-l'); l.textContent = '';
     choix.hidden = i.choix !== 'borek';
     if (i.choix === 'borek') D.BOREKS.forEach(function (b, k) {
       l.appendChild(el('label', {}, [(function () { var r = el('input', { type: 'radio', name: 'f-borek', value: b.nom }); if (!k) r.checked = true; return r; })(), b.nom]));
+    });
+    var cb = $('f-boisson'), lb = $('f-boisson-l'); lb.textContent = ''; cb.hidden = !i.boisson;
+    if (i.boisson) D.BOISSONS.forEach(function (b, k) {
+      lb.appendChild(el('label', {}, [(function () { var r = el('input', { type: 'radio', name: 'f-bo', value: b.nom }); if (!k) r.checked = true; return r; })(), b.nom]));
     });
     majQte(); $('d-fiche').showModal();
   }
@@ -96,7 +102,8 @@
   $('f-moins').onclick = function () { if (qte > 1) { qte--; majQte(); } };
   $('f-plus').onclick = function () { if (qte < 50) { qte++; majQte(); } };
   $('f-ajouter').onclick = function () {
-    var c = document.querySelector('input[name=f-borek]:checked'), choix = courant.choix ? (c ? c.value : '') : '', note = $('f-note').value.trim().slice(0, 120);
+    var c = document.querySelector('input[name=f-borek]:checked'), choix = courant.choix ? (c ? c.value : '') : '', bo = document.querySelector('input[name=f-bo]:checked'), note = $('f-note').value.trim().slice(0, 120);
+    if (courant.boisson && bo) choix += ' + ' + bo.value;
     var cle = courant.id + '|' + choix + '|' + note, ex = panier.filter(function (l) { return l.cle === cle; })[0];
     if (ex) ex.qte += qte; else panier.push({ cle: cle, id: courant.id, nom: courant.nom, choix: choix, note: note, prix: courant.prix, qte: qte });
     sauver(); $('d-fiche').close();
@@ -127,7 +134,7 @@
       var go = el('button', { type: 'button', cls: 'go', text: !ouvert() ? 'Commandes de 9 h à 11 h 30' : st < D.MINIMUM ? 'Encore ' + D.euros(D.MINIMUM - st) + ' pour commander' : 'Commander' });
       go.disabled = st < D.MINIMUM || !ouvert(); go.onclick = function () { fermerTout(); ouvrirCommande(); };
       box.appendChild(go);
-      box.appendChild(el('p', { cls: 'aide', text: 'Frais de livraison calculés selon votre commune.' }));
+      box.appendChild(el('p', { cls: 'aide', text: 'Livraison gratuite à Ixelles et Schaerbeek.' }));
     });
     var n = nb(); $('barre').classList.toggle('on', n > 0); $('barre-n').textContent = n; $('barre-tot').textContent = D.euros(sousTotal());
   }

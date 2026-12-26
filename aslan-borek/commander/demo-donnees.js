@@ -9,16 +9,17 @@ window.ASLAN_DEMO = {
   LIVRAISON: ['12:00', '14:00'], // créneaux du lunch : EXEMPLE, à confirmer avec Arnaud
   JOURS: [1, 2, 3, 4, 5],        // lundi à vendredi : EXEMPLE, à confirmer (0 = dimanche)
   MINIMUM: 20,                   // commande minimum : EXEMPLE
-  ZONES: [                       // communes reçues d'Arnaud ; frais : EXEMPLE
-    ['Ixelles', 3], ['Schaerbeek', 3]
+  ZONES: [                       // communes reçues d'Arnaud ; pas de frais de livraison (Arnaud, 26/12)
+    ['Ixelles', 0], ['Schaerbeek', 0]
   ],
   CATEGORIES: [
     { id: 'packs', nom: 'Packs', items: [
-      { id: 'pack-midi', nom: 'Pack midi', detail: 'Une soupe de lentilles, un börek au choix, un şutlaç et une boisson.', prix: 14.9, photo: 'cmd-soupe.webp', choix: 'borek' },
-      { id: 'pack-equipe', nom: 'Pack équipe (10 pers.)', detail: '10 packs midi, livrés ensemble au bureau. Précisez les börek dans la note.', prix: 139, photo: 'borek-roquette.jpg' }
+      { id: 'pack-midi', nom: 'Pack midi', detail: 'Une soupe de lentilles, un börek au choix et un şutlaç.', prix: 20, photo: 'cmd-soupe.webp', choix: 'borek', confirme: true },
+      { id: 'pack-midi-boisson', nom: 'Pack midi + boisson', detail: 'Une soupe de lentilles, un börek au choix, un şutlaç et une boisson au choix.', prix: 23, photo: 'cmd-soupe.webp', choix: 'borek', boisson: true, confirme: true },
+      { id: 'pack-equipe', nom: 'Pack équipe (10 personnes)', detail: '10 packs midi avec boisson, livrés ensemble. Précisez les börek et les boissons dans la note.', prix: 180, photo: 'borek-roquette.jpg', confirme: true }
     ]},
-    { id: 'vege', nom: 'Börek végétariens', items: 'vege', prix: 7.5 },
-    { id: 'viande', nom: 'Börek viande', items: 'viande', prix: 8.5 },
+    { id: 'vege', nom: 'Börek végétariens', items: 'vege' },
+    { id: 'viande', nom: 'Börek viande', items: 'viande' },
     { id: 'soupes', nom: 'Soupes', items: [
       { id: 'soupe', nom: 'Soupe de lentilles rouges', detail: 'Lentilles rouges, carotte, pomme de terre et épices.', prix: 5, confirme: true, photo: 'cmd-soupe.webp' }
     ]},
@@ -33,6 +34,9 @@ window.ASLAN_DEMO = {
       { id: 'istanbul-cola-zero', nom: 'Istanbul Cola Zéro', detail: '', prix: 2.5 }
     ]}
   ],
+  // Prix des börek reçus d'Arnaud (26/12)
+  PRIX_BOREK: { 'Fromage': 7.5, 'Pomme de terre': 8, 'Épinards': 9, 'Poireaux': 9, 'Champignons': 9.5, 'Chèvre-miel': 8.5,
+    'Bœuf': 10, 'Lahmacun': 9.5, 'Poulet': 10, 'Poulet-courgette': 11, 'Mix 3 ingrédients': 12 },
   // Photos envoyées par Gaël (25/12) : ordre donné « poulet, chèvre-miel, bœuf, pomme de terre, fromage, mix, soupe, riz au lait turc »
   // (poireaux = la photo des poireaux, déduite). Épinards, Champignons et Lahmacun gardent les photos du site.
   PHOTOS_GARNITURES: { 'Poulet': 'cmd-poulet.webp', 'Chèvre-miel': 'cmd-chevre-miel.webp', 'Bœuf': 'cmd-boeuf.webp', 'Pomme de terre': 'cmd-pomme-de-terre.webp',
