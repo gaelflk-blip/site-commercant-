@@ -8,7 +8,7 @@ window.ASLAN_DEMO = {
   COMMANDES: ['09:00', '11:30'],
   LIVRAISON: ['12:00', '14:30'], // livraison de 12 h à 14 h 30 (Arnaud, 26/12)
   JOURS: [0, 1, 2, 3, 4, 5, 6],  // tous les jours (Arnaud, 26/12)
-  MINIMUM: 20,                   // commande minimum : EXEMPLE
+  MINIMUM: 14,                   // commande minimum (Arnaud, 26/12)
   ZONES: [                       // communes reçues d'Arnaud ; pas de frais de livraison (Arnaud, 26/12)
     ['Ixelles', 0], ['Schaerbeek', 0]
   ],

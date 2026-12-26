@@ -44,8 +44,8 @@
       tabs.appendChild(el('a', { href: '#' + c.id, text: c.nom }));
       var grille = el('div', { cls: 'items' });
       c.items.forEach(function (i) {
-        var ph = i.photo ? el('img', { cls: 'ph', src: '../img/' + i.photo + '?v=42', alt: '', loading: 'lazy', width: '96', height: '96' })
-                         : el('span', { cls: 'ph vide' }, [el('img', { src: '../img/lion-sticker.webp?v=42', alt: '' })]);
+        var ph = i.photo ? el('img', { cls: 'ph', src: '../img/' + i.photo + '?v=43', alt: '', loading: 'lazy', width: '96', height: '96' })
+                         : el('span', { cls: 'ph vide' }, [el('img', { src: '../img/lion-sticker.webp?v=43', alt: '' })]);
         var b = el('button', { type: 'button', cls: 'item' + (i.dispo === false ? ' indispo' : ''), 'data-id': i.id },
           [el('span', { cls: 'txt' }, [el('b', { text: i.nom }), el('span', { cls: 'det' }, [texteTodo(i.detail)]), el('span', { cls: 'px' }, [i.dispo === false ? 'Épuisé aujourd\'hui' : D.euros(i.prix) + (i.confirme ? '' : ' · exemple')])]),
            ph, el('span', { cls: 'plus', 'aria-hidden': 'true', text: '+' })]);
@@ -76,7 +76,7 @@
     $('simuler').hidden = o || D.enPause();
     s.classList.toggle('ferme', !o);
     var inf = $('infos'); inf.textContent = '';
-    ['Livré pour le lunch', 'Livraison gratuite', D.ZONES.map(function (z) { return z[0]; }).join(' et '), 'Minimum ' + D.euros(D.MINIMUM) + ' (exemple)', 'Paiement en ligne sécurisé'].forEach(function (t) { inf.appendChild(el('span', { text: t })); });
+    ['Livré pour le lunch', 'Livraison gratuite', D.ZONES.map(function (z) { return z[0]; }).join(' et '), 'Minimum ' + D.euros(D.MINIMUM), 'Paiement en ligne sécurisé'].forEach(function (t) { inf.appendChild(el('span', { text: t })); });
   }
   majStatut(); setInterval(function () { majStatut(); rendrePanier(); }, 30000);
   $('simuler').onclick = function () { try { sessionStorage.setItem('aslan-demo-10h', '1'); } catch (e) {} majStatut(); rendrePanier(); };
@@ -85,7 +85,7 @@
   function ouvrirFiche(i) {
     courant = i; qte = 1;
     $('f-nom').textContent = i.nom; $('f-det').textContent = ''; $('f-det').appendChild(texteTodo(i.detail));
-    var ph = $('f-ph'); if (i.photo) { ph.src = '../img/' + i.photo + '?v=42'; ph.hidden = false; } else ph.hidden = true;
+    var ph = $('f-ph'); if (i.photo) { ph.src = '../img/' + i.photo + '?v=43'; ph.hidden = false; } else ph.hidden = true;
     $('f-note').value = '';
     var choix = $('f-choix'), l = $('f-choix-l'); l.textContent = '';
     choix.hidden = i.choix !== 'borek';
