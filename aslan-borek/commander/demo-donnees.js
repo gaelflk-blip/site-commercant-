@@ -6,8 +6,8 @@ window.ASLAN_DEMO = {
   CLE_PAUSE: 'aslan-demo-pause',
   // Horaires reçus d'Arnaud (25/12) : commandes de 9 h à 11 h 30, livrées à l'heure du lunch.
   COMMANDES: ['09:00', '11:30'],
-  LIVRAISON: ['12:00', '14:00'], // créneaux du lunch : EXEMPLE, à confirmer avec Arnaud
-  JOURS: [1, 2, 3, 4, 5],        // lundi à vendredi : EXEMPLE, à confirmer (0 = dimanche)
+  LIVRAISON: ['12:00', '14:30'], // livraison de 12 h à 14 h 30 (Arnaud, 26/12)
+  JOURS: [0, 1, 2, 3, 4, 5, 6],  // tous les jours (Arnaud, 26/12)
   MINIMUM: 20,                   // commande minimum : EXEMPLE
   ZONES: [                       // communes reçues d'Arnaud ; pas de frais de livraison (Arnaud, 26/12)
     ['Ixelles', 0], ['Schaerbeek', 0]
@@ -27,11 +27,11 @@ window.ASLAN_DEMO = {
       { id: 'riz-au-lait', nom: 'Riz au lait turc « şutlaç »', detail: 'Le riz au lait turc, servi frais.', prix: 4, confirme: true, photo: 'cmd-riz-au-lait.webp' }
     ]},
     { id: 'boissons', nom: 'Boissons', items: [
-      { id: 'eau-plate', nom: 'Eau plate Spa Reine', detail: '', prix: 2, photo: 'cmd-spa-reine.webp' },
-      { id: 'eau-petillante', nom: 'Eau pétillante Spa Intense', detail: '', prix: 2, photo: 'cmd-spa-intense.webp' },
-      { id: 'ayran', nom: 'Ayran Gazi', detail: 'Boisson au yaourt et au sel, 25 cl.', prix: 2.5, photo: 'cmd-ayran.webp' },
-      { id: 'istanbul-cola', nom: 'Istanbul Cola', detail: '', prix: 2.5, photo: 'cmd-istanbul-cola.webp' },
-      { id: 'istanbul-cola-zero', nom: 'Istanbul Cola Zéro', detail: '', prix: 2.5 }
+      { id: 'eau-plate', nom: 'Eau plate Spa Reine', detail: '', prix: 3, confirme: true, photo: 'cmd-spa-reine.webp' },
+      { id: 'eau-petillante', nom: 'Eau pétillante Spa Intense', detail: '', prix: 3, confirme: true, photo: 'cmd-spa-intense.webp' },
+      { id: 'ayran', nom: 'Ayran Gazi', detail: 'Boisson au yaourt et au sel, 25 cl.', prix: 3, confirme: true, photo: 'cmd-ayran.webp' },
+      { id: 'istanbul-cola', nom: 'Istanbul Cola', detail: '', prix: 3, confirme: true, photo: 'cmd-istanbul-cola.webp' },
+      { id: 'istanbul-cola-zero', nom: 'Istanbul Cola Zéro', detail: '', prix: 3, confirme: true }
     ]}
   ],
   // Prix des börek reçus d'Arnaud (26/12)
@@ -64,7 +64,7 @@ window.ASLAN_DEMO = {
   D.creneaux = function () {
     if (!D.ouvertMaintenant()) return [];
     var slots = [];
-    for (var m = D.min(D.LIVRAISON[0]); m < D.min(D.LIVRAISON[1]); m += 15) slots.push(D.hhmm(m));
+    for (var m = D.min(D.LIVRAISON[0]); m <= D.min(D.LIVRAISON[1]); m += 15) slots.push(D.hhmm(m));
     var d = D.maintenant(); return [{ date: new Date(d.getFullYear(), d.getMonth(), d.getDate()), slots: slots }];
   };
 })(window.ASLAN_DEMO);
