@@ -3,17 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Commander en livraison · Aslan Börek (démo)</title>
+<title>Commander en livraison · Aslan Börek</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#C8102E">
 <link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<script>
-/* DÉMO seulement : sur le vrai domaine, retour à l'accueil tant que la commande en ligne n'est pas lancée. */
-if(!/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) location.replace('../');
-</script>
-<link rel="stylesheet" href="../fonts/fonts.css?v=44">
+<link rel="stylesheet" href="../fonts/fonts.css?v=45">
 <style>
 :root{
   --tile:#1C2C52;--tile-deep:#121D38;--red:#C8102E;--red-deep:#A50D26;--gold:#D4AC52;--white:#fff;--flour:#F4F1EC;--line:#E6E2DA;--ink:#1C2C52;--muted:#58627A;
@@ -70,6 +66,12 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,3.6rem)
 .item.indispo{opacity:.5}
 .qte-badge{background:var(--tile);color:var(--flour);border-radius:999px;font-size:.8rem;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .allerg{font-size:.85rem;color:var(--muted);margin-top:8px}
+.go.suivre{background:var(--tile);margin-top:10px}
+.bientot{background:var(--white);border-radius:22px;padding:28px 22px;margin:20px 0;text-align:center}
+.bientot h2{font-family:var(--display);font-size:1.6rem;line-height:1.1;color:var(--tile)}
+.bientot p{color:var(--muted);margin-top:8px}
+.bientot .go{display:inline-block;width:auto;text-decoration:none;padding:13px 26px}
+.mollie{font-size:.9rem;color:var(--muted);margin:0 0 4px}
 
 /* Panier (colonne à droite sur ordinateur) */
 .panier{position:sticky;top:76px;background:var(--white);border-radius:20px;padding:20px;border:1px solid var(--line)}
@@ -161,7 +163,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
 
 <header class="head">
   <div class="wrap">
-    <a class="logo" href="../"><img src="../img/logo.webp?v=44" alt="Aslan Börek" width="260" height="120"></a>
+    <a class="logo" href="../"><img src="../img/logo.webp?v=45" alt="Aslan Börek" width="260" height="120"></a>
     <span class="statut" id="statut">Ouvert</span>
   </div>
   <div class="wrap">
@@ -191,7 +193,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
     <div style="padding:22px">
       <h3 id="f-nom"></h3>
       <p class="det" id="f-det"></p>
-      <p class="allerg">Allergènes : <span class="todo">[à compléter avec Arnaud]</span>. Une allergie ? Écrivez-la dans la note.</p>
+      <p class="allerg" id="f-allerg"></p>
       <fieldset class="choix" id="f-choix" hidden><legend>Votre börek</legend><div id="f-choix-l"></div></fieldset>
       <fieldset class="choix" id="f-boisson" hidden><legend>Votre boisson</legend><div id="f-boisson-l"></div></fieldset>
       <div class="field note-champ"><label class="l" for="f-note">Note pour la cuisine <span style="font-weight:400;color:var(--muted)">(facultatif)</span></label><input id="f-note" maxlength="120" placeholder="ex. bien cuit, sans persil…"></div>
@@ -236,13 +238,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
     </div>
     <div class="etape">
       <h4>Paiement</h4>
-      <div class="payer" role="radiogroup" aria-label="Moyen de paiement">
+      <p class="mollie" id="c-mollie" hidden>Bancontact, carte ou Apple Pay, sur la page sécurisée de Mollie.</p>
+      <div class="payer" id="c-moyens" role="radiogroup" aria-label="Moyen de paiement">
         <label><input type="radio" name="pay" value="Bancontact" checked>Bancontact</label>
         <label><input type="radio" name="pay" value="Carte">Carte</label>
         <label><input type="radio" name="pay" value="Apple Pay">Apple Pay</label>
       </div>
       <div class="recap" id="recap"></div>
-      <p class="cgv">En commandant, vous acceptez les <span class="todo">[conditions générales de vente]</span>. Repas préparés à la commande : pas de droit de rétractation.</p>
+      <p class="cgv">En commandant, vous acceptez les <a href="conditions.html" target="_blank" rel="noopener">conditions de vente</a>. Repas préparés à la commande : pas de droit de rétractation.</p>
       <p class="err" id="c-err" role="alert"></p>
     </div>
   </form>
@@ -258,11 +261,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tile);bo
     <h3 id="s-titre" style="margin-top:10px">Merci&nbsp;!</h3>
     <p class="det" id="s-quand"></p>
     <ol class="suivi" id="s-etapes"></ol>
-    <p class="aide" style="text-align:left">Un e-mail de confirmation vous est envoyé (pas dans la démo). Une question ? <a href="tel:+33767444974">Appelez Arnaud</a>.</p>
+    <p class="aide" style="text-align:left"><span id="s-mail">Un e-mail de confirmation vous est envoyé (pas dans la démo).</span> Une question ? <a href="tel:+33767444974">Appelez Arnaud</a>.</p>
   </div>
 </div></dialog>
 
-<script src="demo-donnees.js?v=44"></script>
-<script src="commande.js?v=44"></script>
+<script src="demo-donnees.js?v=45"></script>
+<script src="commande.js?v=45"></script>
 </body>
 </html>

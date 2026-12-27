@@ -1,6 +1,31 @@
-/* Démo côté Arnaud : reçoit les commandes (même navigateur), sonnerie, accepter / en route / livrée, pause. */
+/* Écran des commandes d'Arnaud : sonnerie, accepter / refuser / en route / livrée, pause.
+   Démo : commandes dans ce navigateur. Vraie version : commandes du serveur (/api/cuisine, connecté à l'admin). */
 (function () {
   var D = window.ASLAN_DEMO, $ = function (id) { return document.getElementById(id); };
+  var LISTE = [], PAUSE = false, ACTIONS = { acceptee: 'accepter', refusee: 'refuser', 'en-route': 'en-route', livree: 'livree' };
+  if (D.VRAI) {
+    document.querySelector('.demo').hidden = true; $('reset').hidden = true;
+    D.lire = function () { return LISTE; };
+    D.enPause = function () { return PAUSE; };
+  }
+  function charger() {
+    return fetch('/api/cuisine', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { connexion(); return null; }
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      if (!j) return;
+      var avant = JSON.stringify(LISTE) + PAUSE; LISTE = j.commandes; PAUSE = j.pause;
+      if (avant !== JSON.stringify(LISTE) + PAUSE) { majPause(); rendre(); }
+    }).catch(function () {});
+  }
+  function connexion() {
+    var l = $('liste'); l.textContent = '';
+    l.appendChild(el('div', { cls: 'connexion' }, [el('b', { text: 'Connectez-vous d\'abord dans votre admin.' }), el('br'), el('a', { href: '../../admin/', text: 'Ouvrir l\'admin' })]));
+  }
+  function poster(data) {
+    return fetch('/api/cuisine', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erreur || 'Erreur'); return j; }); });
+  }
   var onglet = 'a-faire', vues = {}, delais = {}, son = false, ctx = null, titre = document.title, clign = null;
 
   function el(tag, attrs, kids) {
@@ -10,6 +35,13 @@
     return n;
   }
   function changer(num, statut, extra) {
+    if (D.VRAI) {
+      poster({ action: ACTIONS[statut], num: num }).then(function (j) {
+        if (statut === 'refusee' && j.commande && j.commande.remboursementRate) alert('Commande refusée, mais le remboursement automatique n\'a pas marché : remboursez le client dans votre compte Mollie.');
+        return charger();
+      }).catch(function (e) { alert(e.message); charger(); });
+      return;
+    }
     var l = D.lire(); l.forEach(function (c) { if (c.num === num) { c.statut = statut; Object.assign(c, extra || {}); } }); D.ecrire(l); rendre();
   }
 
@@ -33,7 +65,10 @@
 
   /* Pause */
   function majPause() { var p = D.enPause(); $('pause').textContent = p ? '⏸ En pause, toucher pour reprendre' : 'Pause'; $('pause').classList.toggle('on', p); $('pause').setAttribute('aria-pressed', p); }
-  $('pause').onclick = function () { try { localStorage.setItem(D.CLE_PAUSE, D.enPause() ? '0' : '1'); } catch (e) {} majPause(); };
+  $('pause').onclick = function () {
+    if (D.VRAI) { poster({ action: 'pause', pause: !PAUSE }).then(function (j) { PAUSE = j.pause; majPause(); }).catch(function (e) { alert(e.message); }); return; }
+    try { localStorage.setItem(D.CLE_PAUSE, D.enPause() ? '0' : '1'); } catch (e) {} majPause();
+  };
   majPause();
 
   document.querySelectorAll('[role=tab]').forEach(function (b) {
@@ -60,7 +95,8 @@
       el('span', {}, [el('b', { text: cl.nom }), cl.societe ? ' · ' + cl.societe : '']),
       el('a', { href: carteUrl, target: '_blank', rel: 'noopener', text: cl.adresse + ', ' + cl.commune + ' ↗' }),
       cl.etage ? el('span', { text: cl.etage }) : null,
-      el('a', { href: 'tel:' + cl.tel.replace(/[^\d+]/g, ''), text: '📞 ' + cl.tel })]));
+      el('a', { href: 'tel:' + cl.tel.replace(/[^\d+]/g, ''), text: '📞 ' + cl.tel }),
+      cl.email && D.VRAI ? el('a', { href: 'mailto:' + cl.email, text: '✉️ ' + cl.email }) : null]));
     box.appendChild(el('p', { cls: 'total' }, [el('span', { cls: 'paye', text: '✓ Payée · ' + c.pay }), el('span', { text: D.euros(c.total) })]));
 
     if (c.statut === 'nouvelle') {
@@ -76,7 +112,7 @@
         changer(c.num, 'acceptee', { eta: eta });
       };
       var ref = el('button', { type: 'button', cls: 'big sec', text: 'Refuser' });
-      ref.onclick = function () { if (confirm('Refuser la commande n° ' + c.num + ' ? Le client sera remboursé.')) changer(c.num, 'refusee'); };
+      ref.onclick = function () { if (confirm('Refuser la commande n° ' + c.num + ' ? Le client sera remboursé automatiquement.')) changer(c.num, 'refusee'); };
       box.appendChild(el('div', { cls: 'boutons' }, [acc, ref]));
     } else if (c.statut === 'acceptee') {
       var r = el('button', { type: 'button', cls: 'big', text: '🛵 Je pars livrer' }); r.onclick = function () { changer(c.num, 'en-route'); };
@@ -85,7 +121,7 @@
       var lv = el('button', { type: 'button', cls: 'big vert', text: '✓ Livrée' }); lv.onclick = function () { changer(c.num, 'livree'); };
       box.appendChild(el('div', { cls: 'boutons' }, [lv]));
     } else {
-      box.appendChild(el('p', { cls: 'meta', text: c.statut === 'livree' ? 'Livrée ✓' : 'Refusée, client remboursé' }));
+      box.appendChild(el('p', { cls: 'meta', text: c.statut === 'livree' ? 'Livrée ✓' : c.remboursementRate ? 'Refusée · remboursement à faire dans Mollie' : 'Refusée, client remboursé' }));
     }
     return box;
   }
@@ -111,6 +147,11 @@
   function clignoter(n) { arreterClign(); var on = false; clign = setInterval(function () { on = !on; document.title = on ? '🔔 ' + n + ' nouvelle' + (n > 1 ? 's' : '') + ' commande' + (n > 1 ? 's' : '') : titre; }, 900); }
   function arreterClign() { if (clign) clearInterval(clign); clign = null; document.title = titre; }
 
+  if (D.VRAI) { // vérifie le serveur toutes les 8 s (et tout de suite quand on revient sur l'écran)
+    rendre(); charger(); setInterval(charger, 8000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) charger(); });
+    return;
+  }
   addEventListener('storage', function (e) { if (e.key === D.CLE_COMMANDES) rendre(); if (e.key === D.CLE_PAUSE) majPause(); });
   // vérifie toutes les 2,5 s, mais ne redessine que si une commande a changé (sinon le doigt perd le bouton)
   function brut() { try { return localStorage.getItem(D.CLE_COMMANDES); } catch (e) { return null; } }

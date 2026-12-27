@@ -1,6 +1,8 @@
-/* DÉMO de commande en ligne Aslan Börek.
-   Tout ce qui est marqué « exemple » ou [à compléter] doit venir d'Arnaud (prix, soupes, desserts, boissons, zones, horaires).
-   Les garnitures viennent de contenu.json (validées par Arnaud). Les commandes restent dans ce navigateur (localStorage). */
+/* Commande en ligne Aslan Börek : données et outils partagés par la page client, l'écran des commandes et l'admin.
+   Deux modes :
+   - DÉMO (github.io, ou localhost:8765) : tout reste dans ce navigateur (localStorage), paiement simulé.
+   - VRAI (aslanborek.be) : carte, créneaux et commandes viennent du serveur (/api/commande/…), paiement Mollie.
+   Les valeurs ci-dessous servent à la démo ; la vraie version a les mêmes au départ (serveur/commandes.mjs). */
 window.ASLAN_DEMO = {
   CLE_COMMANDES: 'aslan-demo-commandes',
   CLE_PAUSE: 'aslan-demo-pause',
@@ -76,12 +78,35 @@ window.ASLAN_DEMO = {
     return D.jourOuvert(d) && m >= D.min(D.COMMANDES[0]) && m < D.min(D.COMMANDES[1]);
   };
   D.fermeAujourdhui = function () { return !D.jourOuvert(D.maintenant()); };
-  D.photo = function (p) { return /^data:image\//.test(p) ? p : '../img/' + p + '?v=44'; };
+  D.photo = function (p, racine) { racine = racine || '../'; return /^data:image\//.test(p) ? p : /^(img|api)\//.test(p) ? racine + p : racine + 'img/' + p + '?v=45'; };
   // Créneaux de 15 min pour le lunch du jour, seulement pendant les heures de commande
   D.creneaux = function () {
     if (!D.ouvertMaintenant()) return [];
     var slots = [];
     for (var m = D.min(D.LIVRAISON[0]); m <= D.min(D.LIVRAISON[1]); m += 15) slots.push(D.hhmm(m));
     var d = D.maintenant(); return [{ date: new Date(d.getFullYear(), d.getMonth(), d.getDate()), slots: slots }];
+  };
+})(window.ASLAN_DEMO);
+
+/* Vraie version : tout vient du serveur */
+(function (D) {
+  D.VRAI = !/\.github\.io$/.test(location.hostname) && !(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.port === '8765' || /[?&]demo=1/.test(location.search)));
+  if (!D.VRAI) return;
+  D.SERVEUR = { lance: false };
+  D.charger = function () {
+    return fetch('/api/commande/carte', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      D.SERVEUR = j;
+      if (j.lance) ['COMMANDES', 'LIVRAISON', 'JOURS', 'ZONES', 'MINIMUM'].forEach(function (k) { D[k] = j[k]; });
+      return j;
+    });
+  };
+  D.EPUISES = {}; D.FERMETURES = [];
+  D.enPause = function () { return !!D.SERVEUR.pause; };
+  D.ouvertMaintenant = function () { return !!D.SERVEUR.ouvert; };
+  D.fermeAujourdhui = function () { return D.SERVEUR.raison === 'ferme'; };
+  D.simule = function () { return false; };
+  D.creneaux = function () {
+    var s = D.SERVEUR; if (!s.ouvert || !s.creneaux || !s.creneaux.length) return [];
+    var p = s.aujourdhui.split('-'); return [{ date: new Date(+p[0], +p[1] - 1, +p[2]), slots: s.creneaux }];
   };
 })(window.ASLAN_DEMO);
